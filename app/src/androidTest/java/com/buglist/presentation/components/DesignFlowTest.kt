@@ -43,7 +43,11 @@ class DesignFlowTest {
         val provider = compose.activity.databaseProvider
         provider.initializeAsync(app)
         runBlocking {
-            context.appDataStore.edit { it[KEY_APP_DESIGN] = "classic"; it[KEY_UI_MOTION] = false }
+            context.appDataStore.edit {
+                it[KEY_APP_DESIGN] = "classic"; it[KEY_UI_MOTION] = false
+                it[com.buglist.util.KEY_DASHBOARD_EFFECT] = "charm"
+                it[com.buglist.util.KEY_AMBIENT_MOTION] = true
+            }
             val database = provider.getDatabase()
             if (database.personDao().getAllPersonsSnapshot().none { it.name == "Alex · Design-Test" }) {
                 val personId = database.personDao().insert(PersonEntity(name = "Alex · Design-Test"))
@@ -73,6 +77,11 @@ class DesignFlowTest {
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Alex · Design-Test").fetchSemanticsNodes().isNotEmpty() }
         screenshot("dashboard-classic")
+        val charmBounds = compose.onNodeWithTag("dashboard_charm").fetchSemanticsNode().boundsInRoot
+        val screenBounds = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        check(kotlin.math.abs(charmBounds.center.x - screenBounds.center.x) <= 1f) { "The pendant must be centered on the screen" }
+        val amountBounds = compose.onNodeWithText("1.245,50", substring = true).fetchSemanticsNode().boundsInRoot
+        check(charmBounds.bottom < amountBounds.top) { "The pendant must end above the money" }
         compose.onNodeWithContentDescription("Einstellungen").performClick()
         screenshot("settings-classic")
         compose.onNodeWithText("Darstellung").performClick()
@@ -82,7 +91,7 @@ class DesignFlowTest {
         compose.onNodeWithText("Effekte").performClick()
         compose.onNode(hasText("Plasma-Portal") and hasClickAction()).performScrollTo().performClick()
         screenshot("appearance-effects")
-        compose.onNodeWithText("Bewegung").performScrollTo().performClick()
+        compose.onNodeWithText("Bewegung").performClick()
         compose.onNodeWithText("Intensität").assertExists()
         screenshot("appearance-motion")
         compose.onNodeWithContentDescription("Zurück").performClick()
@@ -108,10 +117,25 @@ class DesignFlowTest {
         compose.onNodeWithText("Darstellung").performClick()
         compose.onNodeWithText("Neon Pulse").performScrollTo().performClick()
         runBlocking { context.appDataStore.edit { it[KEY_UI_MOTION] = true } }
-        compose.onNodeWithContentDescription("Zurück").performClick()
-        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.onNode(hasScrollAction()).performScrollToIndex(0)
         compose.onNodeWithContentDescription("Plasma-Portal, interaktive Vorschau").performClick()
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.onNodeWithContentDescription("Zurück").performClick()
         screenshot("dashboard-neon")
+        listOf("classic" to "prism", "orbit" to "saturn", "gold" to "compass", "neon" to "portal").forEach { (design, effect) ->
+            runBlocking { context.appDataStore.edit {
+                it[KEY_APP_DESIGN] = design
+                it[KEY_UI_MOTION] = false
+                it[com.buglist.util.KEY_DASHBOARD_EFFECT] = effect
+            } }
+            val title = com.buglist.presentation.theme.DashboardEffect.fromId(effect).title
+            compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("$title, interaktive Vorschau").fetchSemanticsNodes().isNotEmpty() }
+            val artwork = compose.onNodeWithContentDescription("$title, interaktive Vorschau").fetchSemanticsNode().boundsInRoot
+            check(kotlin.math.abs(artwork.center.x - screenBounds.center.x) <= 1f) { "$title must be centered on the screen" }
+            val amount = compose.onNodeWithText("1.245,50", substring = true).fetchSemanticsNode().boundsInRoot
+            check(artwork.bottom < amount.top) { "$title must end above the money" }
+            screenshot("dashboard-$effect")
+        }
     }
 
     private fun screenshot(name: String, dialog: Boolean = false) {

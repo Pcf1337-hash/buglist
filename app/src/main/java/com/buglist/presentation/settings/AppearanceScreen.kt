@@ -39,7 +39,7 @@ internal fun AppearanceSettingsEntry(onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.uiData.collectAsStateWithLifecycle()
@@ -58,12 +58,14 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
                     }
                 } else GyroEffectStage(effect = state.dashboardEffect.resolve(state.appDesign))
             }
-            item(key = "tabs") {
+            stickyHeader(key = "tabs") {
+                Surface(color = colors.Background) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                     listOf("Design", "Effekte", "Bewegung").forEachIndexed { index, label ->
                         SegmentedButton(selected = tab == index, onClick = { tab = index },
                             shape = SegmentedButtonDefaults.itemShape(index, 3), icon = {}) { Text(label) }
                     }
+                }
                 }
             }
             when (tab) {

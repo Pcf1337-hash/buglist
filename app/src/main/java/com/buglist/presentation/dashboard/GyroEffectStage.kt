@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -26,12 +27,13 @@ import com.buglist.presentation.theme.*
 import kotlinx.coroutines.launch
 import kotlin.math.*
 
-/** A dedicated scene, never floating over money or toolbar controls. */
+/** Full preview in settings; compact artwork integrates into the dashboard wordmark. */
 @Composable
 internal fun GyroEffectStage(
     modifier: Modifier = Modifier,
     effect: DashboardEffect = LocalDashboardEffect.current.resolve(LocalAppDesign.current),
-    testPose: GyroPose? = null
+    testPose: GyroPose? = null,
+    compact: Boolean = false
 ) {
     if (effect == DashboardEffect.NONE) return
     val colors = LocalBugListPalette.current
@@ -54,7 +56,7 @@ internal fun GyroEffectStage(
             release.snapTo(0f)
         }
     }
-    Box(modifier.fillMaxWidth().height(166.dp).onGloballyPositioned {
+    Box(modifier.fillMaxWidth().height(if (compact) 144.dp else 166.dp).onGloballyPositioned {
         val bounds = it.boundsInWindow()
         visible = bounds.width > 0 && bounds.height > 0
     }) {
@@ -63,7 +65,7 @@ internal fun GyroEffectStage(
                 GoldCharm(124.dp, Modifier.align(Alignment.CenterEnd).padding(end = 24.dp))
             }
         } else {
-            Canvas(Modifier.fillMaxSize()
+            val gestures = if (compact) Modifier else Modifier
                 .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                     indication = null, enabled = motion, role = Role.Button, onClickLabel = "Lichtimpuls abspielen", onClick = replay)
                 .pointerInput(motion) {
@@ -78,16 +80,16 @@ internal fun GyroEffectStage(
                             (drag.y + amount.y / size.height * 2).coerceIn(-1f, 1f))
                     }
                 }
-                .semantics { contentDescription = "${effect.title}, interaktive Vorschau" }
-            ) {
+            Canvas(Modifier.fillMaxSize().then(gestures)
+                .semantics { contentDescription = "${effect.title}, interaktive Vorschau" }) {
                 // Read motion in the draw phase: lists and labels do not recompose per frame.
                 val sensed = testPose ?: pose.value
                 val input = GyroPose((sensed.x * strength + drag.x * release.value).coerceIn(-1.5f, 1.5f),
                     (sensed.y * strength + drag.y * release.value).coerceIn(-1.5f, 1.5f), sensed.turn * strength)
-                drawScene(effect, input, phase.value, colors.Gold)
+                drawScene(effect, input, phase.value, colors.Gold, compact)
             }
         }
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 22.dp).widthIn(max = 132.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!compact) Column(Modifier.align(Alignment.CenterStart).padding(start = 22.dp).widthIn(max = 132.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(effect.title, style = MaterialTheme.typography.titleLarge, color = colors.Gold)
             Text(when {
                 effect == DashboardEffect.CHARM -> "Das Original"
@@ -114,9 +116,9 @@ private class Projection(val center: Offset, val radius: Float, val pose: GyroPo
     }
 }
 
-private fun DrawScope.drawScene(effect: DashboardEffect, pose: GyroPose, phase: Float, accent: Color) {
-    val origin = Offset(size.width * .73f + pose.x * 7.dp.toPx(), size.height * .5f + pose.y * 5.dp.toPx())
-    val radius = minOf(size.height * .34f, size.width * .20f)
+private fun DrawScope.drawScene(effect: DashboardEffect, pose: GyroPose, phase: Float, accent: Color, compact: Boolean) {
+    val origin = Offset(size.width * (if (compact) .5f else .73f) + pose.x * 3.dp.toPx(), size.height * .5f + pose.y * 3.dp.toPx())
+    val radius = minOf(size.height * .34f, size.width * if (compact) .27f else .20f)
     val p = Projection(origin, radius, pose)
     // A soft floor reflection makes the objects float; it stays away from the copy.
     drawOval(accent.copy(alpha = .045f), origin + Offset(-radius, radius * 1.02f), Size(radius * 2, radius * .18f))
@@ -153,13 +155,32 @@ private fun DrawScope.drawPrism(p: Projection, phase: Float, accent: Color) {
         val next = i % 4 + 1
         for (pole in listOf(0,5)) {
             val path = Path().apply { moveTo(vertices[pole].x,vertices[pole].y); lineTo(vertices[i].x,vertices[i].y); lineTo(vertices[next].x,vertices[next].y); close() }
-            drawPath(path, accent.copy(alpha = .035f + i * .018f))
+            drawPath(path, Brush.linearGradient(listOf(Color.White.copy(alpha=.04f+i*.025f), accent.copy(alpha=.05f+i*.028f), Color(0xFF062C3A).copy(alpha=.6f)),vertices[pole],vertices[next]))
             lightLine(vertices[pole],vertices[i],accent.copy(alpha = .5f + i * .10f))
         }
         lightLine(vertices[i],vertices[next],accent.copy(alpha = .8f))
     }
     drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.65f),accent.copy(alpha=.06f),Color.Transparent),p.center,p.radius*.34f),p.radius*.34f,p.center)
     vertices.forEach { drawCircle(Color.White.copy(alpha=.85f),1.6.dp.toPx(),it) }
+    // A counter-rotating inner crystal and etched facets give the shell depth.
+    val inner = listOf(Vertex(0f,-.58f,0f),Vertex(-.3f,0f,-.3f),Vertex(.3f,0f,-.3f),
+        Vertex(.3f,0f,.3f),Vertex(-.3f,0f,.3f),Vertex(0f,.58f,0f)).map { p.point(it) }
+    for(i in 1..4) {
+        lightLine(inner[0],inner[i],Color.White.copy(alpha=.52f),.65f)
+        lightLine(inner[5],inner[i],accent.copy(alpha=.85f),.65f)
+        val split = vertices[i] * .6f + vertices[0] * .4f
+        drawLine(accent.copy(alpha=.23f), split, vertices[(i%4)+1]*.6f+vertices[0]*.4f, .5.dp.toPx())
+    }
+    repeat(3) { lane ->
+        val start = lane*2.1f-phase*.18f
+        lightArc((0..24).map { val a=start+it*.025f; p.point(Vertex(cos(a)*1.25f,sin(a)*.23f,sin(a)*1.25f)) },accent.copy(alpha=.45f),.65f)
+    }
+    repeat(4) { i ->
+        val a = i*PI.toFloat()/2 + .6f
+        val tip=p.point(Vertex(cos(a)*1.05f,sin(a)*.72f,.4f))
+        val shard=Path().apply { moveTo(tip.x,tip.y-3.dp.toPx());lineTo(tip.x+1.5.dp.toPx(),tip.y);lineTo(tip.x,tip.y+3.dp.toPx());lineTo(tip.x-1.5.dp.toPx(),tip.y);close() }
+        drawPath(shard,accent.copy(alpha=.7f))
+    }
     repeat(10) { i ->
         val a = i * .628f + phase * .25f
         val point = p.point(Vertex(cos(a)*1.35f,sin(a)*.35f,sin(a)*1.35f))
@@ -181,7 +202,27 @@ private fun DrawScope.drawSaturn(p: Projection, phase: Float) {
     ring(false)
     val light = p.center + Offset(-p.radius*.25f + p.pose.x*p.radius*.25f,-p.radius*.25f + p.pose.y*p.radius*.25f)
     drawCircle(Brush.radialGradient(listOf(Color(0xFFEBDEFF),violet,Color(0xFF443665)),light,p.radius*1.35f),p.radius*.78f,p.center)
+    val sphere = Path().apply { addOval(androidx.compose.ui.geometry.Rect(p.center-Offset(p.radius*.78f,p.radius*.78f),p.center+Offset(p.radius*.78f,p.radius*.78f))) }
+    clipPath(sphere) {
+        repeat(13) { band ->
+            val y=p.center.y+(band-6)*p.radius*.125f
+            val bandPath=Path().apply {
+                moveTo(p.center.x-p.radius,y-p.radius*.06f)
+                cubicTo(p.center.x-p.radius*.4f,y+p.radius*.18f,p.center.x+p.radius*.4f,y+p.radius*.15f,p.center.x+p.radius,y-p.radius*.12f)
+            }
+            drawPath(bandPath,if(band%3==0)Color(0xFF6655A0).copy(alpha=.17f) else Color.White.copy(alpha=.12f),style=Stroke(p.radius*(if(band%3==0).09f else .025f)))
+        }
+        drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.Transparent,Color(0xFF170D39).copy(alpha=.6f)),p.center.x-p.radius,p.center.x+p.radius))
+    }
     drawCircle(violet.copy(alpha=.2f),p.radius*.82f,p.center,style=Stroke(1.dp.toPx()))
+    // Fine dust spans several separate annuli, with brighter rocks in the near half.
+    repeat(108) { i ->
+        val a=i*2.399963f+phase*.025f
+        val distance=1.18f+(i%7)*.065f
+        val pt=p.point(Vertex(cos(a)*distance,sin(a)*.26f*distance/1.55f,sin(a)*.75f*distance/1.55f))
+        if(sin(a)>0 || (pt-p.center).getDistance()>p.radius*.8f)
+            drawCircle(if(i%4==0)ice.copy(alpha=.8f) else violet.copy(alpha=.4f),if(i%9==0).8.dp.toPx() else .4.dp.toPx(),pt)
+    }
     ring(true)
     val a = phase * .55f + p.pose.x
     val moon = p.point(Vertex(cos(a)*1.45f,sin(a)*.8f,-.5f))
@@ -196,6 +237,17 @@ private fun DrawScope.drawSaturn(p: Projection, phase: Float) {
 
 private fun DrawScope.drawCompass(p: Projection, phase: Float) {
     val gold = Color(0xFFF1CE82); val light = Color(0xFFFFF1CB)
+    fun ring(radius: Float, color: Color, width: Float) = lightArc((0..80).map { val a=it*2*PI.toFloat()/80;p.point(Vertex(cos(a)*radius,sin(a)*radius,0f)) },color,width)
+    // Machined outer teeth and nested engraved brass rings.
+    repeat(24) { i ->
+        val a=i*PI.toFloat()/12
+        val tooth=Path()
+        listOf(Vertex(cos(a-.035f),sin(a-.035f),0f),Vertex(cos(a-.035f)*1.09f,sin(a-.035f)*1.09f,0f),
+            Vertex(cos(a+.035f)*1.09f,sin(a+.035f)*1.09f,0f),Vertex(cos(a+.035f),sin(a+.035f),0f)).forEachIndexed { index,v ->
+            val pt=p.point(v);if(index==0)tooth.moveTo(pt.x,pt.y) else tooth.lineTo(pt.x,pt.y)
+        }
+        tooth.close();drawPath(tooth,if(i%2==0)gold.copy(alpha=.7f) else Color(0xFF8C6932))
+    }
     val outline = Path()
     repeat(65) { i ->
         val a = i*2*PI.toFloat()/64
@@ -205,6 +257,16 @@ private fun DrawScope.drawCompass(p: Projection, phase: Float) {
     outline.close()
     drawPath(outline,Brush.linearGradient(listOf(Color(0xFF3B2E18),gold.copy(alpha=.25f),Color(0xFF3B2E18)),p.center-Offset(p.radius,p.radius),p.center+Offset(p.radius,p.radius)))
     drawPath(outline,gold,style=Stroke(1.7.dp.toPx()))
+    ring(.71f,gold.copy(alpha=.65f),.6f);ring(.65f,gold.copy(alpha=.25f),.4f)
+    ring(.33f,gold.copy(alpha=.4f),.5f)
+    repeat(8) { i ->
+        val a=i*PI.toFloat()/4
+        val point=p.point(Vertex(cos(a)*.9f,sin(a)*.9f,-.05f))
+        drawCircle(Color(0xFF7D5B2C),1.7.dp.toPx(),point)
+        drawLine(light.copy(alpha=.8f),point-Offset(.8.dp.toPx(),0f),point+Offset(.8.dp.toPx(),0f),.5.dp.toPx())
+        val v=p.point(Vertex(cos(a)*.48f,sin(a)*.48f,0f))
+        drawLine(gold.copy(alpha=.4f),v,p.point(Vertex(cos(a)*.6f,sin(a)*.6f,0f)),.6.dp.toPx())
+    }
     repeat(32) { i ->
         val a = i*2*PI.toFloat()/32
         val inner=if(i%4==0).78f else .88f
@@ -217,6 +279,8 @@ private fun DrawScope.drawCompass(p: Projection, phase: Float) {
         val point=p.point(v);if(i==0)needle.moveTo(point.x,point.y) else needle.lineTo(point.x,point.y)
     }
     needle.close();drawPath(needle,Brush.linearGradient(listOf(light,gold,Color(0xFF725322))))
+    lightLine(p.point(Vertex(sin(a)*.6f,-cos(a)*.6f,-.14f)),p.point(Vertex(0f,0f,-.14f)),Color.White.copy(alpha=.7f),.6f)
+    drawCircle(Color(0xFF6D4820),4.dp.toPx(),p.center)
     drawCircle(light,2.5.dp.toPx(),p.center)
     val gleam=p.point(Vertex(-.45f+p.pose.x*.3f,-.45f+p.pose.y*.3f,-.15f))
     drawCircle(Brush.radialGradient(listOf(light.copy(alpha=.25f),Color.Transparent),gleam,p.radius*.4f),p.radius*.4f,gleam)
@@ -225,6 +289,17 @@ private fun DrawScope.drawCompass(p: Projection, phase: Float) {
 private fun DrawScope.drawPortal(p: Projection, phase: Float) {
     val cyan=Color(0xFF79EDFF);val pink=Color(0xFFFF7BD8)
     drawCircle(Brush.radialGradient(listOf(pink.copy(alpha=.1f),Color.Transparent),p.center,p.radius*1.4f),p.radius*1.4f,p.center)
+    // Concentric receding contours form a tunnel, with a dark vanishing point.
+    repeat(7) { depth ->
+        val r=.14f+depth*.071f
+        val angle=phase*.08f+depth*.14f
+        lightArc((0..64).map { val a=it*2*PI.toFloat()/64+angle;p.point(Vertex(cos(a)*r,sin(a)*r,.7f-depth*.06f)) },
+            (if(depth%2==0)cyan else pink).copy(alpha=.08f+depth*.015f),.45f)
+    }
+    repeat(12) { spoke ->
+        val a=spoke*PI.toFloat()/6+phase*.08f
+        lightLine(p.point(Vertex(cos(a)*.18f,sin(a)*.18f,.6f)),p.point(Vertex(cos(a)*.56f,sin(a)*.56f,.2f)),cyan.copy(alpha=.12f),.4f)
+    }
     repeat(3) { lane ->
         val r=1.15f-lane*.27f
         val start=phase*(if(lane%2==0)1f else -1f)+lane-lane*11*2*PI.toFloat()/64
@@ -235,6 +310,16 @@ private fun DrawScope.drawPortal(p: Projection, phase: Float) {
         }
         lightArc(arc(0,69),color.copy(alpha=.75f),1.2f)
         lightArc(arc(53,69),Color.White.copy(alpha=.75f),.65f)
+        // A thin second contour and electrical filaments break up the smooth casing.
+        lightArc((0..69).map { i ->val a=start+i*2*PI.toFloat()/96;p.point(Vertex(cos(a)*(r+.045f),sin(a)*(r+.045f),.12f*lane)) },color.copy(alpha=.25f),.5f)
+        repeat(3) { spark ->
+            val a=start+spark*1.6f+phase*.07f
+            lightArc((0..8).map { step ->
+                val angle=a+step*.032f
+                val radius=r+.025f*sin(step*2.7f+phase)
+                p.point(Vertex(cos(angle)*radius,sin(angle)*radius,.12f*lane-.03f))
+            },Color.White.copy(alpha=.75f),.5f)
+        }
     }
     repeat(16) { i ->
         val a=i*.3927f+phase*.35f

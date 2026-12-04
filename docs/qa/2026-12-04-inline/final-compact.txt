@@ -1,0 +1,6 @@
+
+com.buglist.presentation.components.DesignFlowTest:.
+
+Time: 33.922
+
+OK (1 test)

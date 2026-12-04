@@ -27,7 +27,7 @@ import kotlin.math.sin
 
 /** A finite entrance animation. No perpetual render loop or sensor work behind the ledger. */
 @Composable
-internal fun OrbitBalanceHeader(totalBalance: Double, totalOwedToMe: Double, totalIOwe: Double) {
+internal fun OrbitBalanceHeader(totalBalance: Double, totalOwedToMe: Double, totalIOwe: Double, integratedEffect: Boolean = false) {
     val colors = LocalBugListPalette.current
     val design = LocalAppDesign.current
     val motion = LocalMotionEnabled.current
@@ -42,13 +42,12 @@ internal fun OrbitBalanceHeader(totalBalance: Double, totalOwedToMe: Double, tot
             .border(1.dp, colors.BorderSubtle, shape)
     ) {
         Box(Modifier.clip(shape)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("DEIN ÜBERBLICK", style = MaterialTheme.typography.labelLarge, color = colors.TextMuted)
+            Column(Modifier.padding(horizontal = 20.dp).padding(top = if (integratedEffect) 78.dp else 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.graphicsLayer {
                     alpha = .5f + reveal.value * .5f
                     translationY = (1f - reveal.value) * 12.dp.toPx()
                 }) {
-                    Text("Netto-Bilanz", style = MaterialTheme.typography.bodyLarge, color = colors.TextSecondary)
+                    Text("Netto-Bilanz", style = MaterialTheme.typography.labelMedium, color = colors.TextMuted)
                     AmountText(totalBalance, fontSize = 60.sp, modifier = Modifier.fillMaxWidth())
                 }
                 HorizontalDivider(color = colors.BorderSubtle)

@@ -90,6 +90,14 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.zIndex
+import com.buglist.presentation.theme.DashboardEffect
+import com.buglist.presentation.theme.LocalDashboardEffect
+import com.buglist.presentation.theme.LocalAppDesign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buglist.R
@@ -189,6 +197,10 @@ fun DashboardScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val searchFocus = remember { FocusRequester() }
     val dashboardListState = rememberLazyListState()
+    val effect = LocalDashboardEffect.current.resolve(LocalAppDesign.current)
+    val atTop by remember { derivedStateOf { dashboardListState.firstVisibleItemIndex == 0 && dashboardListState.firstVisibleItemScrollOffset < 12 } }
+    val showEffect = effect != DashboardEffect.NONE && !searchActive && !editMode && uiState is DashboardUiState.Ready
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     LaunchedEffect(searchActive) {
         if (searchActive) {
             // The field must be in the tree before focus, or key events (and adb text) miss it.
@@ -204,12 +216,12 @@ fun DashboardScreen(
                 Column {
                     TopAppBar(
                         title = {
-                            Text(
+                            androidx.compose.foundation.text.BasicText(
                                 text = stringResource(R.string.app_name),
-                                fontFamily = OswaldFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 24.sp,
-                                color = colors.Gold
+                                modifier = Modifier.padding(end = if (showEffect) 88.dp else 0.dp).testTag("dashboard_wordmark"),
+                                maxLines = 1, softWrap = false,
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(17.sp, 24.sp, 1.sp),
+                                style = TextStyle(fontFamily = OswaldFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.Gold)
                             )
                         },
                         actions = {
@@ -287,7 +299,21 @@ fun DashboardScreen(
                     }
                     HorizontalDivider(color = colors.BorderSubtle, thickness = 0.5.dp)
                 }
-
+                if (showEffect && atTop) {
+                    // This overlay measures as the toolbar, but its drawing can hang below it.
+                    // The balance header reserves the landing area; money stays below the artwork.
+                    Layout(content = {
+                        if (effect == DashboardEffect.CHARM) GoldCharm(124.dp, Modifier.testTag("dashboard_charm"))
+                        else GyroEffectStage(Modifier.size(144.dp), effect = effect, compact = true)
+                    }, modifier = Modifier.matchParentSize().zIndex(1f)) { children, constraints ->
+                        val child = children.single().measure(Constraints(maxWidth = constraints.maxWidth))
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            val anchor = constraints.maxWidth / 2
+                            child.placeRelative(anchor - child.width / 2,
+                                (statusTop + if (effect == DashboardEffect.CHARM) 20.dp else 4.dp).roundToPx())
+                        }
+                    }
+                }
             }
         },
         floatingActionButton = {
@@ -427,10 +453,6 @@ fun DashboardScreen(
                         ) {
                             // Hide summary header when search is active
                             if (!searchActive) {
-                                item(key = "dashboard_effect") {
-                                    val effect = com.buglist.presentation.theme.LocalDashboardEffect.current.resolve(com.buglist.presentation.theme.LocalAppDesign.current)
-                                    GyroEffectStage(effect = effect)
-                                }
                                 item {
                                     DashboardSummaryHeader(
                                         totalBalance  = state.totalBalance,
@@ -982,7 +1004,7 @@ private fun DashboardSummaryHeader(
     val colors = com.buglist.presentation.theme.LocalBugListPalette.current
 
     if (com.buglist.presentation.theme.LocalAppDesign.current != com.buglist.presentation.theme.AppDesign.CLASSIC) {
-        OrbitBalanceHeader(totalBalance, totalOwedToMe, totalIOwe)
+        OrbitBalanceHeader(totalBalance, totalOwedToMe, totalIOwe, integratedEffect = LocalDashboardEffect.current != DashboardEffect.NONE)
         return
     }
     // Color mirrors AmountText logic
@@ -996,10 +1018,12 @@ private fun DashboardSummaryHeader(
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.SurfaceCard)
-            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .padding(horizontal = 16.dp).padding(top = if (LocalDashboardEffect.current != DashboardEffect.NONE) 90.dp else 18.dp, bottom = 18.dp)
     ) {
         Text(
             text = stringResource(R.string.dashboard_total_balance),
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Start,
             fontFamily = RobotoCondensedFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 11.sp,
