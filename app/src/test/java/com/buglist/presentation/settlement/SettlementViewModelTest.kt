@@ -32,6 +32,9 @@ class SettlementViewModelTest {
     private val repository = mockk<DebtRepository>()
     private val settle = mockk<SettleDebtsUseCase>()
     private val addDebt = mockk<AddDebtUseCase>()
+    private val transaction = object : com.buglist.domain.repository.LedgerTransaction {
+        override suspend fun <T> run(block: suspend () -> T): T = block()
+    }
 
     @Before fun mainDispatcher() { Dispatchers.setMain(StandardTestDispatcher()) }
     @After fun resetDispatcher() { Dispatchers.resetMain() }
@@ -42,7 +45,7 @@ class SettlementViewModelTest {
     ))
 
     @Test fun reopeningClearsOldSuccessBeforeLoadingAndDoesNotRepeatCompletion() = runTest {
-        val vm = SettlementViewModel(settle, addDebt, repository)
+        val vm = SettlementViewModel(settle, addDebt, repository, transaction)
         val events = mutableListOf<SettlementResult>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             vm.completedSettlements.collect { events += it }
@@ -70,7 +73,7 @@ class SettlementViewModelTest {
     }
 
     @Test fun fastRepeatedConfirmBooksOnceAndInputCannotOverwriteProcessing() = runTest {
-        val vm = SettlementViewModel(settle, addDebt, repository)
+        val vm = SettlementViewModel(settle, addDebt, repository, transaction)
         coEvery { repository.getOpenDebtsForPerson(1, true) } returns debts(100.0)
         val booking = CompletableDeferred<Result<SettlementResult>>()
         coEvery { settle(1, 20.0, true) } coAnswers { booking.await() }
@@ -91,7 +94,7 @@ class SettlementViewModelTest {
     }
 
     @Test fun consecutivePaymentsEachEmitOnceAndOpenWithoutAnotherSuccess() = runTest {
-        val vm = SettlementViewModel(settle, addDebt, repository)
+        val vm = SettlementViewModel(settle, addDebt, repository, transaction)
         val events = mutableListOf<SettlementResult>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             vm.completedSettlements.collect { events += it }
@@ -118,7 +121,7 @@ class SettlementViewModelTest {
     }
 
     @Test fun failureAndZeroBookingDoNotEmitSuccessAndSuccessIsNotReplayed() = runTest {
-        val vm = SettlementViewModel(settle, addDebt, repository)
+        val vm = SettlementViewModel(settle, addDebt, repository, transaction)
         val events = mutableListOf<SettlementResult>()
         coEvery { repository.getOpenDebtsForPerson(1, true) } returns debts(100.0)
         coEvery { settle(1, 20.0, true) } returnsMany listOf(

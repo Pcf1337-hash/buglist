@@ -20,6 +20,8 @@ class BackupCompatibilityTest {
 
         assertTrue(restored.settings.groupInactive)
         assertTrue(restored.settings.ambientMotion)
+        assertEquals("classic", restored.settings.appDesign)
+        assertTrue(restored.settings.uiMotion)
         assertNull(restored.debtEntries.single().syncSerial)
         assertEquals(125.50, restored.debtEntries.single().amount, 0.001)
     }
@@ -27,7 +29,7 @@ class BackupCompatibilityTest {
     @Test
     fun newPreferencesAndHostReceiptSurviveBackupSerialization() {
         val payload = BackupPayload(
-            settings = SettingsBackup(groupInactive = false, ambientMotion = false),
+            settings = SettingsBackup(groupInactive = false, ambientMotion = false, appDesign = "orbit", uiMotion = false),
             debtEntries = listOf(DebtEntryBackup(
                 id = 9, personId = 1, amount = 125.50, isOwedToMe = false, date = 1,
                 createdAt = 1, syncSerial = "BL-20261110-0001"
@@ -38,6 +40,8 @@ class BackupCompatibilityTest {
 
         assertFalse(restored.settings.groupInactive)
         assertFalse(restored.settings.ambientMotion)
+        assertEquals("orbit", restored.settings.appDesign)
+        assertFalse(restored.settings.uiMotion)
         assertEquals("BL-20261110-0001", restored.debtEntries.single().syncSerial)
         assertFalse(restored.debtEntries.single().isOwedToMe)
     }

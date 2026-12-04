@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -17,8 +19,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Public version is newer than the 2.6.2 test builds for in-app updates.
-        versionCode = 78
-        versionName = "2.6.3"
+        versionCode = 79
+        versionName = "2.7.0"
         buildConfigField("String", "NTFY_TOPIC_URL", "\"https://ntfy.sh/BugListLogs\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -31,15 +33,25 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("buglist-release.jks")
-            storePassword = "buglist123"
-            keyAlias = "buglist"
-            keyPassword = "buglist123"
+            // Credentials stay in an ignored local file or CI environment variables.
+            val credentials = Properties().apply {
+                val config = rootProject.file("signing.properties")
+                if (config.exists()) config.inputStream().use { load(it) }
+            }
+            fun credential(name: String, environment: String): String? =
+                providers.environmentVariable(environment).orNull ?: credentials.getProperty(name)
+            storeFile = rootProject.file(credential("storeFile", "BUGLIST_KEYSTORE_FILE") ?: "buglist-release.jks")
+            storePassword = credential("storePassword", "BUGLIST_STORE_PASSWORD")
+            keyAlias = credential("keyAlias", "BUGLIST_KEY_ALIAS")
+            keyPassword = credential("keyPassword", "BUGLIST_KEY_PASSWORD")
         }
     }
 
     buildTypes {
         debug {
+            // Installable beside the user's encrypted production ledger for safe device QA.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
             isDebuggable = true
             isMinifyEnabled = false
         }
@@ -59,6 +71,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 
     buildFeatures {
         compose = true

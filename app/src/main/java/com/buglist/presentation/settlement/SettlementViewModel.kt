@@ -80,7 +80,8 @@ sealed class SettlementUiState {
 class SettlementViewModel @Inject constructor(
     private val settleDebtsUseCase: SettleDebtsUseCase,
     private val addDebtUseCase: AddDebtUseCase,
-    private val debtRepository: DebtRepository
+    private val debtRepository: DebtRepository,
+    private val transaction: com.buglist.domain.repository.LedgerTransaction
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SettlementUiState>(
@@ -198,26 +199,28 @@ class SettlementViewModel @Inject constructor(
         currency: String
     ) {
         if (!beginSettlement(totalAmount)) return
-        val totalOpen = openDebtsCache.sumOf { it.remaining }
-        val overpayAmount = totalAmount - totalOpen
         runSettlement {
-            when (val settlement = settleDebtsUseCase(personId, totalOpen, isOwedToMe)) {
-                is Result.Success -> {
-                    val counterDebt = DebtEntry(
-                        personId = personId,
-                        amount = overpayAmount,
-                        currency = currency,
-                        isOwedToMe = !isOwedToMe,
-                        description = "Tilgungsüberschuss",
-                        date = System.currentTimeMillis(),
-                        status = DebtStatus.OPEN
-                    )
-                    when (val counter = addDebtUseCase(counterDebt)) {
-                        is Result.Success -> settlement
-                        is Result.Error -> Result.Error("Gegenschuld konnte nicht angelegt werden: ${counter.message}")
-                    }
+            transaction.run {
+                // Re-read inside the same transaction as settlement and counter-debt creation.
+                val totalOpen = debtRepository.getOpenDebtsForPerson(personId, isOwedToMe).sumOf { it.remaining }
+                val overpayAmount = totalAmount - totalOpen
+                if (overpayAmount <= 0.001) {
+                    return@run settleDebtsUseCase(personId, totalAmount, isOwedToMe)
                 }
-                is Result.Error -> settlement
+                val settlement = settleDebtsUseCase(personId, totalOpen, isOwedToMe)
+                if (settlement is Result.Error) error(settlement.message)
+                val counterDebt = DebtEntry(
+                    personId = personId,
+                    amount = overpayAmount,
+                    currency = currency,
+                    isOwedToMe = !isOwedToMe,
+                    description = "Tilgungsüberschuss",
+                    date = System.currentTimeMillis(),
+                    status = DebtStatus.OPEN
+                )
+                val counter = addDebtUseCase(counterDebt)
+                if (counter is Result.Error) error("Gegenschuld konnte nicht angelegt werden: ${counter.message}")
+                settlement
             }
         }
     }

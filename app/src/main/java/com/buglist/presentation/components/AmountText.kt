@@ -8,7 +8,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.buglist.presentation.theme.BebasNeueFontFamily
-import com.buglist.presentation.theme.BugListColors
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -17,9 +16,9 @@ import kotlin.math.abs
  * Amount display text using Bebas Neue font.
  *
  * Color is automatically assigned:
- * - Positive amount → [BugListColors.DebtGreen]
- * - Negative amount → [BugListColors.DebtRed]
- * - Zero → [BugListColors.Muted]
+ * - Positive amount → [colors.DebtGreen]
+ * - Negative amount → [colors.DebtRed]
+ * - Zero → [colors.Muted]
  *
  * @param amount       The monetary value (positive = owed to user, negative = user owes).
  * @param currency     ISO 4217 currency code (default EUR).
@@ -35,10 +34,12 @@ fun AmountText(
     modifier: Modifier = Modifier,
     forceColor: Color? = null
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val color = forceColor ?: when {
-        amount > 0.001 -> BugListColors.DebtGreen
-        amount < -0.001 -> BugListColors.DebtRed
-        else -> BugListColors.Muted
+        amount > 0.001 -> colors.DebtGreen
+        amount < -0.001 -> colors.DebtRed
+        else -> colors.Muted
     }
 
     val formatted = formatAmount(abs(amount), currency)
@@ -48,15 +49,23 @@ fun AmountText(
         else -> ""
     }
 
-    Text(
+    androidx.compose.foundation.text.BasicText(
         text = "$prefix$formatted",
-        fontFamily = BebasNeueFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = fontSize,
-        color = color,
         modifier = modifier,
-        // Tabular figures: all digits have equal width → no sideways jitter on counter updates
-        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
+        maxLines = 1,
+        softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+            minFontSize = minOf(16f, fontSize.value).sp,
+            maxFontSize = fontSize,
+            stepSize = 1.sp
+        ),
+        style = androidx.compose.ui.text.TextStyle(
+            fontFamily = BebasNeueFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = fontSize,
+            color = color,
+            fontFeatureSettings = "tnum"
+        )
     )
 }
 

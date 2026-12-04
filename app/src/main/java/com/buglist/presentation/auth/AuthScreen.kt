@@ -44,7 +44,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buglist.R
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.BugListTypography
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
@@ -71,6 +70,7 @@ fun AuthScreen(
     biometricManager: BiometricAuthManager,
     onAuthenticated: () -> Unit
 ) {
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val shouldShowPrompt by viewModel.shouldShowPrompt.collectAsStateWithLifecycle()
     val promptTitle = stringResource(R.string.auth_biometric_prompt_title)
@@ -156,21 +156,20 @@ fun AuthScreenContent(
     onRetry: () -> Unit,
     onTapFingerprint: () -> Unit = {}
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "fingerprint_pulse")
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.18f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_scale"
-    )
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
+    val motion = com.buglist.presentation.theme.LocalMotionEnabled.current
+    val scale = if (motion && uiState is AuthUiState.Authenticating) {
+        val transition = rememberInfiniteTransition(label = "fingerprint_pulse")
+        val value by transition.animateFloat(1f, 1.08f,
+            infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "pulse_scale")
+        value
+    } else 1f
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(BugListColors.SurfaceDark)
+            .background(colors.SurfaceDark)
     ) {
         val screenHeight = maxHeight
 
@@ -187,7 +186,7 @@ fun AuthScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BugListColors.SurfaceDark.copy(alpha = 0.60f))
+                .background(colors.SurfaceDark.copy(alpha = 0.60f))
         )
 
         // App name — anchored at ~33% from top, Oswald ExtraBold Gold UPPERCASE
@@ -203,7 +202,7 @@ fun AuthScreenContent(
                 style = BugListTypography.displayLarge.copy(
                     letterSpacing = 2.sp
                 ),
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -212,7 +211,7 @@ fun AuthScreenContent(
                 modifier = Modifier
                     .fillMaxWidth(0.6f)
                     .height(1.dp)
-                    .background(BugListColors.Gold.copy(alpha = 0.7f))
+                    .background(colors.Gold.copy(alpha = 0.7f))
             )
         }
 
@@ -238,7 +237,7 @@ fun AuthScreenContent(
         }
 
         val isError = uiState is AuthUiState.Error || uiState is AuthUiState.LockedOut
-        val iconTint = if (isError) BugListColors.DebtRed else BugListColors.Gold
+        val iconTint = if (isError) colors.DebtRed else colors.Gold
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -255,7 +254,7 @@ fun AuthScreenContent(
                     .size(112.dp)
                     .then(
                         if (!isError) Modifier.background(
-                            BugListColors.GoldGlow,
+                            colors.GoldGlow,
                             shape = androidx.compose.foundation.shape.CircleShape
                         ) else Modifier
                     )
@@ -280,7 +279,7 @@ fun AuthScreenContent(
             Text(
                 text = statusText,
                 style = BugListTypography.bodyMedium,
-                color = if (isError) BugListColors.DebtRed else BugListColors.TextSecondary,
+                color = if (isError) colors.DebtRed else colors.TextSecondary,
                 textAlign = TextAlign.Center
             )
 
@@ -293,8 +292,8 @@ fun AuthScreenContent(
                 Button(
                     onClick = onRetry,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BugListColors.Gold,
-                        contentColor = BugListColors.SurfaceDark
+                        containerColor = colors.Gold,
+                        contentColor = colors.SurfaceDark
                     )
                 ) {
                     Text(
@@ -321,7 +320,7 @@ fun AuthScreenContent(
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         fontSize = 13.sp,
                         letterSpacing = 2.sp,
-                        color = BugListColors.Gold.copy(alpha = 0.75f)
+                        color = colors.Gold.copy(alpha = 0.75f)
                     )
                 }
             }
@@ -338,7 +337,7 @@ fun AuthScreenContent(
                 text = "v${com.buglist.BuildConfig.VERSION_NAME}",
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 11.sp,
-                color = BugListColors.TextMuted
+                color = colors.TextMuted
             )
         }
     }

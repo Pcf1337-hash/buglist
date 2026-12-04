@@ -5,6 +5,8 @@ import com.buglist.domain.model.Payment
 import com.buglist.domain.model.Result
 import com.buglist.domain.repository.DebtRepository
 import com.buglist.domain.repository.PaymentRepository
+import com.buglist.domain.repository.LedgerTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
@@ -16,9 +18,20 @@ import javax.inject.Inject
  */
 class MarkDebtAsPaidUseCase @Inject constructor(
     private val paymentRepository: PaymentRepository,
-    private val debtRepository: DebtRepository
+    private val debtRepository: DebtRepository,
+    private val transaction: LedgerTransaction
 ) {
     suspend operator fun invoke(debtEntryId: Long): Result<Unit> {
+        return try {
+            transaction.run { markPaid(debtEntryId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error("Failed to mark as paid: ${e.message}", e)
+        }
+    }
+
+    private suspend fun markPaid(debtEntryId: Long): Result<Unit> {
         val debtWithPayments = debtRepository.getDebtEntryWithPayments(debtEntryId).firstOrNull()
             ?: return Result.Error("Debt entry not found")
 
@@ -32,12 +45,8 @@ class MarkDebtAsPaidUseCase @Inject constructor(
         val remaining = debtWithPayments.remaining
         if (remaining <= 0.0) {
             // Already at 0 but status not updated — force status correction.
-            return try {
-                debtRepository.updateDebtStatus(debtEntryId, DebtStatus.PAID)
-                Result.Success(Unit)
-            } catch (e: Exception) {
-                Result.Error("Failed to update status: ${e.message}", e)
-            }
+            debtRepository.updateDebtStatus(debtEntryId, DebtStatus.PAID)
+            return Result.Success(Unit)
         }
 
         val fullPayment = Payment(
@@ -47,14 +56,10 @@ class MarkDebtAsPaidUseCase @Inject constructor(
             date = System.currentTimeMillis()
         )
 
-        return try {
-            paymentRepository.insertPaymentAndUpdateStatus(
-                payment = fullPayment,
-                newStatus = DebtStatus.PAID.name
-            )
-            Result.Success(Unit)
-        } catch (e: Exception) {
-            Result.Error("Failed to mark as paid: ${e.message}", e)
-        }
+        paymentRepository.insertPaymentAndUpdateStatus(
+            payment = fullPayment,
+            newStatus = DebtStatus.PAID.name
+        )
+        return Result.Success(Unit)
     }
 }

@@ -6,15 +6,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
+import kotlinx.coroutines.flow.catch
+import androidx.datastore.preferences.core.emptyPreferences
+import java.io.IOException
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.buglist.util.appDataStore
+import com.buglist.util.KEY_APP_DESIGN
+import com.buglist.util.KEY_UI_MOTION
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * BugList v2.0.0 Material 3 Dark Color Scheme.
+ * Shared Material 3 roles for the selectable BugList designs.
  *
  * Maps the street-style design palette to Material 3 color roles.
- * There is NO light theme – this app is always dark.
+ * Each design keeps the high-contrast dark surfaces used by the app.
  */
 private val BugListShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -24,7 +33,7 @@ private val BugListShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp)
 )
 
-private val BugListDarkColorScheme = darkColorScheme(
+private fun colorScheme(BugListColors: BugListPalette) = darkColorScheme(
     primary            = BugListColors.Gold,
     onPrimary          = BugListColors.SurfaceDark,
     primaryContainer   = BugListColors.GoldDim,
@@ -64,16 +73,47 @@ private val BugListDarkColorScheme = darkColorScheme(
     inversePrimary   = BugListColors.GoldDim,
 )
 
-/** The application uses one static dark surface across screens. */
+/** Preferences are collected above navigation, so changing design preserves the back stack. */
 @Composable
 fun BugListAppSurface(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = BugListDarkColorScheme,
-        typography = BugListTypography,
-        shapes = BugListShapes
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val preferences by androidx.compose.runtime.remember(context) {
+        context.appDataStore.data.catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+    }.collectAsStateWithLifecycle(initialValue = null)
+    if (preferences == null) {
+        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF0B0B16)) {}
+        return
+    }
+    val design = AppDesign.fromId(preferences?.get(KEY_APP_DESIGN))
+    val palette = androidx.compose.runtime.remember(design) { design.palette() }
+    val motion = (preferences?.get(KEY_UI_MOTION) ?: true) && systemAnimationsEnabled()
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalBugListPalette provides palette,
+        LocalAppDesign provides design,
+        LocalMotionEnabled provides motion
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = BugListColors.SurfaceDark) {
-            content()
+        MaterialTheme(
+            colorScheme = colorScheme(palette),
+            typography = BugListTypography,
+            shapes = BugListShapes
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = palette.SurfaceDark) { content() }
         }
     }
+}
+
+@Composable
+private fun systemAnimationsEnabled(): Boolean {
+    val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
+    var enabled by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled()) }
+    androidx.compose.runtime.DisposableEffect(resolver) {
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { enabled = android.animation.ValueAnimator.areAnimatorsEnabled() }
+        }
+        resolver.registerContentObserver(android.provider.Settings.Global.getUriFor(android.provider.Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return enabled
 }

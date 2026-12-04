@@ -32,7 +32,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buglist.R
 import com.buglist.presentation.components.GoldButton
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -49,6 +48,8 @@ fun AddPersonSheet(
     onSaved: (Long) -> Unit,
     viewModel: AddPersonViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -71,7 +72,7 @@ fun AddPersonSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(
@@ -79,16 +80,16 @@ fun AddPersonSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
-                color = BugListColors.Gold
+                color = colors.Gold
             )
             Spacer(Modifier.height(16.dp))
 
             val fieldColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BugListColors.Gold,
-                unfocusedBorderColor = BugListColors.Divider,
-                focusedTextColor = BugListColors.Platinum,
-                unfocusedTextColor = BugListColors.Platinum,
-                cursorColor = BugListColors.Gold
+                focusedBorderColor = colors.Gold,
+                unfocusedBorderColor = colors.Divider,
+                focusedTextColor = colors.Platinum,
+                unfocusedTextColor = colors.Platinum,
+                cursorColor = colors.Gold
             )
             val fieldShape = RoundedCornerShape(16.dp)
 
@@ -101,7 +102,7 @@ fun AddPersonSheet(
                 ),
                 label = {
                     Text(stringResource(R.string.add_person_name_hint),
-                        fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                        fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 singleLine = true,
                 shape = fieldShape,
@@ -117,7 +118,7 @@ fun AddPersonSheet(
                 onValueChange = { phone = it },
                 label = {
                     Text(stringResource(R.string.add_person_phone_hint),
-                        fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                        fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 singleLine = true,
                 shape = fieldShape,
@@ -131,7 +132,7 @@ fun AddPersonSheet(
                 onValueChange = { notes = it },
                 label = {
                     Text(stringResource(R.string.add_person_notes_hint),
-                        fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                        fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 minLines = 2,
                 maxLines = 3,
@@ -147,7 +148,7 @@ fun AddPersonSheet(
                     text = (uiState as AddPersonUiState.Error).message,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed
+                    color = colors.DebtRed
                 )
                 Spacer(Modifier.height(8.dp))
             }

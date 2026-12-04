@@ -7,6 +7,8 @@ import com.buglist.domain.model.SettledEntry
 import com.buglist.domain.model.SettlementResult
 import com.buglist.domain.repository.DebtRepository
 import com.buglist.domain.repository.PaymentRepository
+import com.buglist.domain.repository.LedgerTransaction
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 /**
@@ -28,7 +30,8 @@ import javax.inject.Inject
  */
 class SettleDebtsUseCase @Inject constructor(
     private val debtRepository: DebtRepository,
-    private val paymentRepository: PaymentRepository
+    private val paymentRepository: PaymentRepository,
+    private val transaction: LedgerTransaction
 ) {
     suspend operator fun invoke(
         personId: Long,
@@ -38,21 +41,29 @@ class SettleDebtsUseCase @Inject constructor(
         if (personId <= 0) {
             return Result.Error("Invalid person ID")
         }
-        if (totalAmount <= 0.0) {
+        if (!totalAmount.isFinite() || totalAmount <= 0.0) {
             return Result.Error("Settlement amount must be greater than 0")
         }
 
-        // Load open/partial debts, oldest first (FIFO)
+        return try {
+            Result.Success(transaction.run { settle(personId, totalAmount, isOwedToMe) })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error("Settlement failed: ${e.message}", e)
+        }
+    }
+
+    private suspend fun settle(personId: Long, totalAmount: Double, isOwedToMe: Boolean): SettlementResult {
+        // Read and allocate inside the same transaction as the payments.
         val openDebts = debtRepository.getOpenDebtsForPerson(personId, isOwedToMe)
 
         if (openDebts.isEmpty()) {
-            return Result.Success(
-                SettlementResult(
-                    settledEntries = emptyList(),
-                    partialEntry = null,
-                    totalSettled = 0.0,
-                    remainingBudget = totalAmount
-                )
+            return SettlementResult(
+                settledEntries = emptyList(),
+                partialEntry = null,
+                totalSettled = 0.0,
+                remainingBudget = totalAmount
             )
         }
 
@@ -88,37 +99,31 @@ class SettleDebtsUseCase @Inject constructor(
 
         val totalSettled = totalAmount - maxOf(0.0, remainingBudget)
 
-        // Persist — one payment per affected entry, each atomically updates the entry status
-        return try {
-            for (settled in fullySettled) {
-                val payment = Payment(
-                    debtEntryId = settled.debtEntry.id,
-                    amount = settled.amountPaid,
-                    note = null,
-                    date = System.currentTimeMillis()
-                )
-                paymentRepository.insertPaymentAndUpdateStatus(payment, settled.newStatus.name)
-            }
-            partiallySettled?.let { settled ->
-                val payment = Payment(
-                    debtEntryId = settled.debtEntry.id,
-                    amount = settled.amountPaid,
-                    note = null,
-                    date = System.currentTimeMillis()
-                )
-                paymentRepository.insertPaymentAndUpdateStatus(payment, settled.newStatus.name)
-            }
-
-            Result.Success(
-                SettlementResult(
-                    settledEntries = fullySettled,
-                    partialEntry = partiallySettled,
-                    totalSettled = totalSettled,
-                    remainingBudget = maxOf(0.0, remainingBudget)
-                )
+        // All affected entries commit together; any failure escapes to roll back.
+        for (settled in fullySettled) {
+            val payment = Payment(
+                debtEntryId = settled.debtEntry.id,
+                amount = settled.amountPaid,
+                note = null,
+                date = System.currentTimeMillis()
             )
-        } catch (e: Exception) {
-            Result.Error("Settlement failed: ${e.message}", e)
+            paymentRepository.insertPaymentAndUpdateStatus(payment, settled.newStatus.name)
         }
+        partiallySettled?.let { settled ->
+            val payment = Payment(
+                debtEntryId = settled.debtEntry.id,
+                amount = settled.amountPaid,
+                note = null,
+                date = System.currentTimeMillis()
+            )
+            paymentRepository.insertPaymentAndUpdateStatus(payment, settled.newStatus.name)
+        }
+
+        return SettlementResult(
+            settledEntries = fullySettled,
+            partialEntry = partiallySettled,
+            totalSettled = totalSettled,
+            remainingBudget = maxOf(0.0, remainingBudget)
+        )
     }
 }

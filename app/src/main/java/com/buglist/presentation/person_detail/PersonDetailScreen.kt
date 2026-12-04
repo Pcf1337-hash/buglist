@@ -106,7 +106,6 @@ import com.buglist.presentation.edit_person.EditPersonSheet
 import com.buglist.presentation.components.DebtCard
 import com.buglist.presentation.components.PersonAvatar
 import com.buglist.presentation.settlement.SettlementSheet
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.BebasNeueFontFamily
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
@@ -131,6 +130,8 @@ fun PersonDetailScreen(
     onBack: () -> Unit,
     viewModel: PersonDetailViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -188,24 +189,24 @@ fun PersonDetailScreen(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(BugListColors.Background),
+                    .background(colors.Background),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = BugListColors.Gold)
+                CircularProgressIndicator(color = colors.Gold)
             }
         }
         is PersonDetailUiState.PersonNotFound -> {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(BugListColors.Background),
+                    .background(colors.Background),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.person_not_found),
                     fontFamily = OswaldFontFamily,
                     fontSize = 18.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
         }
@@ -226,14 +227,14 @@ fun PersonDetailScreen(
                         Text(
                             stringResource(R.string.person_detail_delete_title),
                             fontFamily = OswaldFontFamily,
-                            color = BugListColors.Platinum
+                            color = colors.Platinum
                         )
                     },
                     text = {
                         Text(
                             stringResource(R.string.person_detail_delete_message, state.person.name),
                             fontFamily = RobotoCondensedFontFamily,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     },
                     confirmButton = {
@@ -244,7 +245,7 @@ fun PersonDetailScreen(
                         }) {
                             Text(
                                 stringResource(R.string.action_delete),
-                                color = BugListColors.DebtRed
+                                color = colors.DebtRed
                             )
                         }
                     },
@@ -252,11 +253,11 @@ fun PersonDetailScreen(
                         TextButton(onClick = { showDeleteConfirm = false }) {
                             Text(
                                 stringResource(R.string.action_cancel),
-                                color = BugListColors.Muted
+                                color = colors.Muted
                             )
                         }
                     },
-                    containerColor = BugListColors.Surface
+                    containerColor = colors.Surface
                 )
             }
 
@@ -273,32 +274,32 @@ fun PersonDetailScreen(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.action_back),
-                                    tint = BugListColors.Platinum
+                                    tint = colors.Platinum
                                 )
                             }
                         },
                         actions = {
                             IconButton(onClick = { showCouple = true }) {
                                 Icon(Icons.Default.Sync, contentDescription = stringResource(R.string.wizard_title),
-                                    tint = BugListColors.Gold)
+                                    tint = colors.Gold)
                             }
                             if (canEdit) IconButton(onClick = { showEditPerson = true }) {
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = "Person bearbeiten",
-                                    tint = BugListColors.Platinum
+                                    tint = colors.Platinum
                                 )
                             }
                             if (canEdit) IconButton(onClick = { showDeleteConfirm = true }) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
-                                    tint = BugListColors.DebtRed
+                                    tint = colors.DebtRed
                                 )
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = BugListColors.Background
+                            containerColor = colors.Background
                         )
                     )
                 },
@@ -306,8 +307,8 @@ fun PersonDetailScreen(
                     if (canEdit) FloatingActionButton(
                         onClick = { showAddDebt = true },
                         modifier = Modifier.size(64.dp),
-                        containerColor = BugListColors.Gold,
-                        contentColor = BugListColors.Background
+                        containerColor = colors.Gold,
+                        contentColor = colors.Background
                     ) {
                         Icon(
                             Icons.Default.Add,
@@ -351,7 +352,7 @@ fun PersonDetailScreen(
                                 text = stringResource(R.string.couple_role_guest),
                                 fontFamily = RobotoCondensedFontFamily,
                                 fontSize = 14.sp,
-                                color = BugListColors.TextSecondary,
+                                color = colors.TextSecondary,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                             )
                         }
@@ -433,7 +434,7 @@ fun PersonDetailScreen(
                                     DropdownMenu(
                                         expanded = contextMenuDebtId == debtWithPayments.entry.id,
                                         onDismissRequest = { contextMenuDebtId = null },
-                                        containerColor = BugListColors.Surface
+                                        containerColor = colors.Surface
                                     ) {
                                         DropdownMenuItem(
                                             text = {
@@ -441,7 +442,7 @@ fun PersonDetailScreen(
                                                     stringResource(R.string.context_menu_edit),
                                                     fontFamily = OswaldFontFamily,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = BugListColors.Gold
+                                                    color = colors.Gold
                                                 )
                                             },
                                             onClick = {
@@ -455,7 +456,7 @@ fun PersonDetailScreen(
                                                     stringResource(R.string.context_menu_cancel),
                                                     fontFamily = OswaldFontFamily,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = BugListColors.DebtRed
+                                                    color = colors.DebtRed
                                                 )
                                             },
                                             onClick = {
@@ -480,7 +481,7 @@ fun PersonDetailScreen(
                                                     stringResource(R.string.context_menu_delete),
                                                     fontFamily = OswaldFontFamily,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = BugListColors.Muted
+                                                    color = colors.Muted
                                                 )
                                             },
                                             onClick = {
@@ -648,15 +649,17 @@ private fun ImportDebtListDialog(
     onImport: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = BugListColors.Surface,
+        containerColor = colors.Surface,
         title = {
             Text(
                 stringResource(R.string.person_detail_import_title),
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = BugListColors.Platinum
+                color = colors.Platinum
             )
         },
         text = {
@@ -665,7 +668,7 @@ private fun ImportDebtListDialog(
                     stringResource(R.string.person_detail_import_hint),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
@@ -680,24 +683,24 @@ private fun ImportDebtListDialog(
                             stringResource(R.string.person_detail_import_placeholder),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 12.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     },
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 13.sp,
-                        color = BugListColors.Platinum
+                        color = colors.Platinum
                     ),
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BugListColors.Gold,
-                        unfocusedBorderColor = BugListColors.Muted,
-                        cursorColor = BugListColors.Gold
+                        focusedBorderColor = colors.Gold,
+                        unfocusedBorderColor = colors.Muted,
+                        cursorColor = colors.Gold
                     )
                 )
                 if (isRunning) {
                     Spacer(Modifier.height(8.dp))
                     CircularProgressIndicator(
-                        color = BugListColors.Gold,
+                        color = colors.Gold,
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
                     )
@@ -714,7 +717,7 @@ private fun ImportDebtListDialog(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     color = if (importText.isNotBlank() && !isRunning)
-                        BugListColors.Gold else BugListColors.Muted
+                        colors.Gold else colors.Muted
                 )
             }
         },
@@ -722,7 +725,7 @@ private fun ImportDebtListDialog(
             TextButton(onClick = onDismiss, enabled = !isRunning) {
                 Text(
                     stringResource(R.string.action_cancel),
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
         }
@@ -737,13 +740,15 @@ private fun PersonDetailHeader(
     syncRole: com.buglist.domain.model.SyncRole?,
     onSecretTap: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     var nameTaps by remember { mutableIntStateOf(0) }
     var lastNameTap by remember { mutableLongStateOf(0L) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .background(BugListColors.Surface)
+            .background(colors.Surface)
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         // Reliability ring around avatar — red < 40, orange < 75, green >= 75
@@ -752,15 +757,15 @@ private fun PersonDetailHeader(
             modifier = Modifier.size(64.dp)
         ) {
             val ringColor = when {
-                reliabilityScore >= 75 -> BugListColors.DebtGreen
-                reliabilityScore >= 40 -> BugListColors.Orange
-                else                   -> BugListColors.DebtRed
+                reliabilityScore >= 75 -> colors.DebtGreen
+                reliabilityScore >= 40 -> colors.Orange
+                else                   -> colors.DebtRed
             }
             val sweep = (reliabilityScore.coerceIn(0, 100) / 100f) * 360f
             Canvas(modifier = Modifier.size(64.dp)) {
                 // Background track
                 drawArc(
-                    color = BugListColors.Divider,
+                    color = colors.Divider,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -788,7 +793,7 @@ private fun PersonDetailHeader(
             fontFamily = OswaldFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
-            color = BugListColors.Platinum,
+            color = colors.Platinum,
             modifier = Modifier.clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -817,7 +822,7 @@ private fun PersonDetailHeader(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
-                color = BugListColors.Gold
+                color = colors.Gold
             )
         }
     }
@@ -835,6 +840,8 @@ private fun PersonDetailBalance(
     onLongPressBalance: () -> Unit,
     onDoubleTapBalance: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val netBalance = debts.sumOf { dwp ->
         val amount = when (dwp.entry.status) {
             DebtStatus.OPEN, DebtStatus.PARTIAL -> dwp.remaining
@@ -847,7 +854,7 @@ private fun PersonDetailBalance(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .background(BugListColors.Surface)
+            .background(colors.Surface)
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         // Long press → copy balance | Double tap → copy full tab history
@@ -864,7 +871,7 @@ private fun PersonDetailBalance(
             text = "Gedrückt halten = Summe  •  2× tippen = Detaillierte Liste",
             fontFamily = RobotoCondensedFontFamily,
             fontSize = 10.sp,
-            color = BugListColors.Muted.copy(alpha = 0.6f)
+            color = colors.Muted.copy(alpha = 0.6f)
         )
 
         if (canEdit && (hasOpenDebtsOwedToMe || hasOpenDebtsIOwe)) {
@@ -879,8 +886,8 @@ private fun PersonDetailBalance(
                         onClick = onSettleOwedToMe,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = BugListColors.DebtGreen,
-                            contentColor = BugListColors.Background
+                            containerColor = colors.DebtGreen,
+                            contentColor = colors.Background
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -898,8 +905,8 @@ private fun PersonDetailBalance(
                         onClick = onSettleIOwe,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = BugListColors.DebtRed,
-                            contentColor = BugListColors.Platinum
+                            containerColor = colors.DebtRed,
+                            contentColor = colors.Platinum
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -917,8 +924,8 @@ private fun PersonDetailBalance(
             } else {
                 // Single direction — full-width button, color depends on direction
                 val onClick = if (hasOpenDebtsOwedToMe) onSettleOwedToMe else onSettleIOwe
-                val buttonColor = if (hasOpenDebtsOwedToMe) BugListColors.DebtGreen else BugListColors.DebtRed
-                val textColor = if (hasOpenDebtsOwedToMe) BugListColors.Background else BugListColors.Platinum
+                val buttonColor = if (hasOpenDebtsOwedToMe) colors.DebtGreen else colors.DebtRed
+                val textColor = if (hasOpenDebtsOwedToMe) colors.Background else colors.Platinum
                 Button(
                     onClick = onClick,
                     shape = RoundedCornerShape(16.dp),
@@ -944,6 +951,8 @@ private fun PersonDetailBalance(
 
 @Composable
 private fun DebtTabRow(activeTab: DebtTab, onTabChange: (DebtTab) -> Unit) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val tabs = listOf(
         DebtTab.OPEN to stringResource(R.string.person_detail_tab_open),
         DebtTab.PAID to stringResource(R.string.person_detail_tab_paid),
@@ -953,12 +962,12 @@ private fun DebtTabRow(activeTab: DebtTab, onTabChange: (DebtTab) -> Unit) {
 
     TabRow(
         selectedTabIndex = selectedIndex,
-        containerColor = BugListColors.Surface,
-        contentColor = BugListColors.Gold,
+        containerColor = colors.Surface,
+        contentColor = colors.Gold,
         indicator = { tabPositions ->
             SecondaryIndicator(
                 Modifier.tabIndicatorOffset(tabPositions[selectedIndex]),
-                color = BugListColors.Gold
+                color = colors.Gold
             )
         }
     ) {
@@ -974,7 +983,7 @@ private fun DebtTabRow(activeTab: DebtTab, onTabChange: (DebtTab) -> Unit) {
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         letterSpacing = 2.sp,
-                        color = if (selectedIndex == index) BugListColors.Gold else BugListColors.Muted
+                        color = if (selectedIndex == index) colors.Gold else colors.Muted
                     )
                 }
             )
@@ -1002,6 +1011,8 @@ private fun SwipeableDebtCard(
     onSwipeRight: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val haptic = LocalHapticFeedback.current
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
@@ -1034,7 +1045,7 @@ private fun SwipeableDebtCard(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = BugListColors.Gold
+                        color = colors.Gold
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -1045,7 +1056,7 @@ private fun SwipeableDebtCard(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = BugListColors.Orange
+                        color = colors.Orange
                     )
                 }
             }

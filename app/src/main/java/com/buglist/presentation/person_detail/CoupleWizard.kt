@@ -51,6 +51,8 @@ fun CoupleSheet(
     onSyncNow: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentSync by rememberUpdatedState(onSyncNow)
     val step = couplingStep(link, synced, busy)
@@ -69,7 +71,7 @@ fun CoupleSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         dragHandle = null,
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         CoupleWizardContent(personName, link, code, error, busy, synced,
             onStart, onAccept, onClaim, onUnlink, onSyncNow, onDismiss)
@@ -91,6 +93,8 @@ internal fun CoupleWizardContent(
     onSyncNow: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val step = couplingStep(link, synced, busy)
     var scanning by rememberSaveable { mutableStateOf(false) }
     var entering by rememberSaveable { mutableStateOf(false) }
@@ -113,9 +117,9 @@ internal fun CoupleWizardContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.wizard_title), modifier = Modifier.weight(1f),
                 fontFamily = OswaldFontFamily, fontWeight = FontWeight.Bold, fontSize = 23.sp,
-                color = BugListColors.Gold)
+                color = colors.Gold)
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Default.Close, stringResource(R.string.settlement_close), tint = BugListColors.TextPrimary)
+                Icon(Icons.Default.Close, stringResource(R.string.settlement_close), tint = colors.TextPrimary)
             }
         }
         WizardBody(stringResource(R.string.wizard_person, personName))
@@ -126,10 +130,10 @@ internal fun CoupleWizardContent(
             CouplingStep.VERIFY -> R.string.wizard_step_verify
             CouplingStep.DONE -> R.string.wizard_step_done
         }), fontFamily = OswaldFontFamily, fontWeight = FontWeight.Bold,
-            color = BugListColors.TextPrimary, fontSize = 18.sp)
+            color = colors.TextPrimary, fontSize = 18.sp)
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(progress = { ((step.ordinal + 1).coerceAtMost(3)) / 3f },
-            modifier = Modifier.fillMaxWidth(), color = BugListColors.Gold)
+            modifier = Modifier.fillMaxWidth(), color = colors.Gold)
         Spacer(Modifier.height(16.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,7 +145,7 @@ internal fun CoupleWizardContent(
                             stringResource(R.string.wizard_qr), Modifier.fillMaxWidth().height(230.dp))
                         WizardBody(stringResource(R.string.wizard_scan_other))
                         SelectionContainer { WizardBody(code) }
-                        WizardBody(stringResource(R.string.wizard_wait_device), BugListColors.Gold)
+                        WizardBody(stringResource(R.string.wizard_wait_device), colors.Gold)
                     } else if (link != null && !scanning && !entering) {
                         GoldButton(stringResource(R.string.couple_show_code), onStart, enabled = !busy)
                         WizardBody(stringResource(R.string.wizard_wait_device))
@@ -152,7 +156,7 @@ internal fun CoupleWizardContent(
                         else if (link != null) R.string.wizard_scan_instead else R.string.couple_scan),
                         { scanning = !scanning; entering = false }, enabled = !busy)
                     TextButton(onClick = { entering = !entering; scanning = false }, enabled = !busy) {
-                        Text(stringResource(R.string.wizard_manual_code), color = BugListColors.Gold)
+                        Text(stringResource(R.string.wizard_manual_code), color = colors.Gold)
                     }
                     if (scanning) {
                         QrScanner { scanned -> scanning = false; onAccept(scanned) }
@@ -174,7 +178,7 @@ internal fun CoupleWizardContent(
                     RoleChoice(stringResource(R.string.wizard_guest), stringResource(R.string.wizard_guest_info),
                         selectedHost == false, !busy) { selectedHost = false }
                     if (selectedHost == false) {
-                        WizardBody(stringResource(R.string.wizard_guest_replace), BugListColors.Orange)
+                        WizardBody(stringResource(R.string.wizard_guest_replace), colors.Orange)
                     }
                     if (link?.wantedHost != null) {
                         WizardBody(stringResource(R.string.wizard_your_confirmation,
@@ -185,7 +189,7 @@ internal fun CoupleWizardContent(
                             stringResource(if (link.peerHost) R.string.wizard_host else R.string.wizard_guest)))
                     if (link?.wantedHost != null && link.peerHost == link.wantedHost) {
                         WizardBody(stringResource(if (link.wantedHost) R.string.wizard_conflict_host
-                            else R.string.wizard_conflict_guest), BugListColors.Orange)
+                            else R.string.wizard_conflict_guest), colors.Orange)
                     }
                     GoldButton(stringResource(R.string.wizard_confirm_role), { selectedHost?.let(onClaim) },
                         enabled = selectedHost != null && !busy && selectedHost != link?.wantedHost)
@@ -196,29 +200,29 @@ internal fun CoupleWizardContent(
                     GoldButton(stringResource(R.string.wizard_retry), onSyncNow, enabled = !busy)
                 }
                 CouplingStep.DONE -> {
-                    WizardBody(stringResource(R.string.wizard_success), BugListColors.DebtGreen)
+                    WizardBody(stringResource(R.string.wizard_success), colors.DebtGreen)
                     WizardBody(stringResource(if (link?.role == SyncRole.HOST) R.string.wizard_done_host else R.string.wizard_done_guest))
                     WizardBody(stringResource(R.string.wizard_usage))
                     GoldButton(stringResource(R.string.wizard_finish), onDismiss)
                     TextButton(onClick = onSyncNow, enabled = !busy) {
-                        Text(stringResource(R.string.wizard_refresh), color = BugListColors.Gold)
+                        Text(stringResource(R.string.wizard_refresh), color = colors.Gold)
                     }
                 }
             }
             if (busy) {
-                WizardBody(stringResource(R.string.wizard_busy), BugListColors.Gold)
+                WizardBody(stringResource(R.string.wizard_busy), colors.Gold)
             }
             if (!error.isNullOrBlank()) {
-                WizardBody(error, BugListColors.Orange)
+                WizardBody(error, colors.Orange)
                 if (step != CouplingStep.VERIFY) {
                     TextButton(onClick = onSyncNow, enabled = !busy) {
-                        Text(stringResource(R.string.wizard_retry), color = BugListColors.Gold)
+                        Text(stringResource(R.string.wizard_retry), color = colors.Gold)
                     }
                 }
             }
             if (link != null) {
                 TextButton(onClick = { confirmUnlink = true }, enabled = !busy) {
-                    Text(stringResource(R.string.wizard_unlink), color = BugListColors.TextSecondary)
+                    Text(stringResource(R.string.wizard_unlink), color = colors.TextSecondary)
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -228,18 +232,21 @@ internal fun CoupleWizardContent(
 
 @Composable
 private fun WizardBody(text: String, color: Color = BugListColors.TextSecondary) {
+
     Text(text, color = color, fontFamily = RobotoCondensedFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
 }
 
 @Composable
 private fun RoleChoice(title: String, detail: String, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Surface(onClick = onSelect, enabled = enabled, shape = RoundedCornerShape(16.dp),
-        color = BugListColors.SurfaceElevated,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) BugListColors.Gold else BugListColors.Divider)) {
+        color = colors.SurfaceElevated,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.Gold else colors.Divider)) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected, onClick = null, enabled = enabled)
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(title, color = BugListColors.TextPrimary, fontFamily = OswaldFontFamily,
+                Text(title, color = colors.TextPrimary, fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 WizardBody(detail)
             }

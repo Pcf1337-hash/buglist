@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.data.remote.UpdateState
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -37,11 +36,13 @@ fun UpdateDialog(
     onSkip: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = BugListColors.Surface,
-        titleContentColor = BugListColors.Gold,
-        textContentColor = BugListColors.Platinum,
+        containerColor = colors.Surface,
+        titleContentColor = colors.Gold,
+        textContentColor = colors.Platinum,
         title = {
             Text(
                 text = "UPDATE AVAILABLE",
@@ -57,9 +58,9 @@ fun UpdateDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    VersionBadge(text = "v${updateState.currentVersion}", color = BugListColors.Muted)
-                    Text("→", color = BugListColors.Gold, fontWeight = FontWeight.Bold)
-                    VersionBadge(text = "v${updateState.newVersion}", color = BugListColors.DebtGreen)
+                    VersionBadge(text = "v${updateState.currentVersion}", color = colors.Muted)
+                    Text("→", color = colors.Gold, fontWeight = FontWeight.Bold)
+                    VersionBadge(text = "v${updateState.newVersion}", color = colors.DebtGreen)
                 }
                 if (!updateState.releaseNotes.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -69,14 +70,14 @@ fun UpdateDialog(
                             .heightIn(max = 300.dp)
                             .border(
                                 width = 1.dp,
-                                color = BugListColors.Divider,
+                                color = colors.Divider,
                                 shape = RoundedCornerShape(16.dp)
                             )
                     ) {
                         Text(
                             text = updateState.releaseNotes,
                             style = MaterialTheme.typography.bodySmall,
-                            color = BugListColors.Muted,
+                            color = colors.Muted,
                             fontFamily = RobotoCondensedFontFamily,
                             modifier = Modifier
                                 .verticalScroll(rememberScrollState())
@@ -97,14 +98,14 @@ fun UpdateDialog(
                 TextButton(onClick = onSkip) {
                     Text(
                         text = "SKIP",
-                        color = BugListColors.Muted,
+                        color = colors.Muted,
                         fontFamily = RobotoCondensedFontFamily
                     )
                 }
                 TextButton(onClick = onDismiss) {
                     Text(
                         text = "LATER",
-                        color = BugListColors.Platinum,
+                        color = colors.Platinum,
                         fontFamily = RobotoCondensedFontFamily
                     )
                 }
@@ -115,6 +116,7 @@ fun UpdateDialog(
 
 @Composable
 private fun VersionBadge(text: String, color: Color) {
+
     Surface(
         shape = RoundedCornerShape(4.dp),
         color = Color.Transparent,

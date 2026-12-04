@@ -39,7 +39,6 @@ import com.buglist.R
 import com.buglist.presentation.components.AmountInputPad
 import com.buglist.presentation.components.GoldButton
 import com.buglist.presentation.components.formatAmount
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import java.text.SimpleDateFormat
@@ -76,6 +75,8 @@ fun AddPaymentSheet(
     onSaved: () -> Unit,
     viewModel: AddDebtViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.paymentUiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -128,7 +129,7 @@ fun AddPaymentSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface,
+        containerColor = colors.Surface,
         modifier = Modifier.onSizeChanged { size -> sheetHeightPx = size.height.toFloat() }
     ) {
         Column(modifier = Modifier.padding(bottom = 24.dp)) {
@@ -138,14 +139,14 @@ fun AddPaymentSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
             Text(
                 text = "$personName – ${stringResource(R.string.add_payment_remaining)}: ${formatAmount(remaining, currency)}",
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 13.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
             )
 
@@ -162,8 +163,8 @@ fun AddPaymentSheet(
                 currency = currency,
                 modifier = Modifier.fillMaxWidth(),
                 belowDisplay = {
-                    val buttonColor = if (isOwedToMe) BugListColors.DebtGreen else BugListColors.DebtRed
-                    val buttonTextColor = if (isOwedToMe) BugListColors.Background else BugListColors.Platinum
+                    val buttonColor = if (isOwedToMe) colors.DebtGreen else colors.DebtRed
+                    val buttonTextColor = if (isOwedToMe) colors.Background else colors.Platinum
                     Button(
                         onClick = {
                             viewModel.savePayment(
@@ -212,17 +213,17 @@ fun AddPaymentSheet(
                     Text(
                         stringResource(R.string.add_payment_note_hint),
                         fontFamily = RobotoCondensedFontFamily,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BugListColors.Gold,
-                    unfocusedBorderColor = BugListColors.Divider,
-                    focusedTextColor = BugListColors.Platinum,
-                    unfocusedTextColor = BugListColors.Platinum,
-                    cursorColor = BugListColors.Gold
+                    focusedBorderColor = colors.Gold,
+                    unfocusedBorderColor = colors.Divider,
+                    focusedTextColor = colors.Platinum,
+                    unfocusedTextColor = colors.Platinum,
+                    cursorColor = colors.Gold
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -236,7 +237,7 @@ fun AddPaymentSheet(
                     text = (uiState as AddPaymentUiState.Error).message,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed,
+                    color = colors.DebtRed,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }

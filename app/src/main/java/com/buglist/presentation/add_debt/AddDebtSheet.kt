@@ -51,7 +51,6 @@ import com.buglist.R
 import com.buglist.domain.model.DebtEntry
 import com.buglist.presentation.components.AmountInputPad
 import com.buglist.presentation.components.GoldButton
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -80,6 +79,8 @@ fun AddDebtSheet(
     onSaved: () -> Unit,
     viewModel: AddDebtViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val isEditMode = existingDebt != null
     val uiState by viewModel.debtUiState.collectAsStateWithLifecycle()
     val allTags by viewModel.allTags.collectAsStateWithLifecycle()
@@ -127,7 +128,7 @@ fun AddDebtSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface,
+        containerColor = colors.Surface,
         sheetGesturesEnabled = false,
         dragHandle = null,
         properties = ModalBottomSheetProperties(
@@ -145,12 +146,12 @@ fun AddDebtSheet(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
-                    color = BugListColors.Gold,
+                    color = colors.Gold,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.settlement_close),
-                        tint = BugListColors.Platinum)
+                        tint = colors.Platinum)
                 }
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -208,7 +209,7 @@ fun AddDebtSheet(
                     fontSize = 15.sp,
                     // "SCHULDET MIR" (isOwedToMe=false in UI = DB true) → GRÜN  (Geld kommt zu mir)
                     // "ICH SCHULDE" (isOwedToMe=true in UI = DB false) → ROT   (Geld geht weg)
-                    color = if (!isOwedToMe) BugListColors.DebtGreen else BugListColors.DebtRed,
+                    color = if (!isOwedToMe) colors.DebtGreen else colors.DebtRed,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -216,8 +217,8 @@ fun AddDebtSheet(
                     checked = isOwedToMe,
                     onCheckedChange = { isOwedToMe = it },
                     colors = SwitchDefaults.colors(
-                        checkedTrackColor = BugListColors.DebtRed,    // checked = "ICH SCHULDE" → ROT
-                        uncheckedTrackColor = BugListColors.DebtGreen // unchecked = "SCHULDET MIR" → GRÜN
+                        checkedTrackColor = colors.DebtRed,    // checked = "ICH SCHULDE" → ROT
+                        uncheckedTrackColor = colors.DebtGreen // unchecked = "SCHULDET MIR" → GRÜN
                     )
                 )
             }
@@ -232,17 +233,17 @@ fun AddDebtSheet(
                         Text(
                             text = stringResource(R.string.add_debt_description_hint),
                             fontFamily = RobotoCondensedFontFamily,
-                            color = BugListColors.Muted,
+                            color = colors.Muted,
                             fontSize = 14.sp
                         )
                     },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BugListColors.Gold,
-                        unfocusedBorderColor = BugListColors.Divider,
-                        focusedTextColor = BugListColors.Platinum,
-                        unfocusedTextColor = BugListColors.Platinum,
-                        cursorColor = BugListColors.Gold
+                        focusedBorderColor = colors.Gold,
+                        unfocusedBorderColor = colors.Divider,
+                        focusedTextColor = colors.Platinum,
+                        unfocusedTextColor = colors.Platinum,
+                        cursorColor = colors.Gold
                     ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     modifier = Modifier
@@ -259,7 +260,7 @@ fun AddDebtSheet(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = BugListColors.Muted,
+                    color = colors.Muted,
                     letterSpacing = 2.sp,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
@@ -284,16 +285,16 @@ fun AddDebtSheet(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = BugListColors.Gold,
-                                selectedLabelColor = BugListColors.SurfaceDark,
-                                containerColor = BugListColors.Surface,
-                                labelColor = BugListColors.Platinum
+                                selectedContainerColor = colors.Gold,
+                                selectedLabelColor = colors.SurfaceDark,
+                                containerColor = colors.Surface,
+                                labelColor = colors.Platinum
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = isSelected,
-                                borderColor = BugListColors.Divider,
-                                selectedBorderColor = BugListColors.Gold
+                                borderColor = colors.Divider,
+                                selectedBorderColor = colors.Gold
                             )
                         )
                     }
@@ -306,7 +307,7 @@ fun AddDebtSheet(
                     text = (uiState as AddDebtUiState.Error).message,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed,
+                    color = colors.DebtRed,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }

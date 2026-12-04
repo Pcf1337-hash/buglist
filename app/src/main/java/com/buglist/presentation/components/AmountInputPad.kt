@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.presentation.theme.BebasNeueFontFamily
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.R
 import kotlinx.coroutines.flow.collectLatest
@@ -78,6 +77,8 @@ fun AmountInputPad(
     keyGap: Dp = 8.dp,
     belowDisplay: @Composable () -> Unit = {}
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val currencySymbol = when (currency) {
         "USD" -> "$"
         "GBP" -> "£"
@@ -88,7 +89,7 @@ fun AmountInputPad(
 
     Column(
         modifier = modifier
-            .background(BugListColors.Surface)
+            .background(colors.Surface)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         // Display — tabular figures prevent sideways jitter during input (L-093)
@@ -96,7 +97,7 @@ fun AmountInputPad(
             text = "$currencySymbol $inputString",
             fontFamily = BebasNeueFontFamily,
             fontSize = 52.sp,
-            color = BugListColors.Gold,
+            color = colors.Gold,
             textAlign = TextAlign.Center,
             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
             modifier = Modifier
@@ -196,6 +197,8 @@ private fun NumpadKey(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val shape = RoundedCornerShape(14.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val feedback = keyPressFeedback(interactionSource)
@@ -203,8 +206,8 @@ private fun NumpadKey(
         onClick = { feedback.pulse(); onClick() },
         interactionSource = interactionSource,
         shape = shape,
-        color = BugListColors.SurfaceHigh,
-        modifier = modifier.then(feedback.modifier).border(1.5.dp, BugListColors.Gold, shape)
+        color = colors.SurfaceHigh,
+        modifier = modifier.then(feedback.modifier).border(1.5.dp, colors.Gold, shape)
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
@@ -214,7 +217,7 @@ private fun NumpadKey(
                 fontSize = 26.sp,
                 lineHeight = 32.sp,
                 maxLines = 1,
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
@@ -229,6 +232,8 @@ private fun BackspaceButton(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val deleteLabel = stringResource(R.string.amount_delete_digit)
     val clearLabel = stringResource(R.string.amount_clear)
     val shape = RoundedCornerShape(14.dp)
@@ -236,10 +241,10 @@ private fun BackspaceButton(
     val feedback = keyPressFeedback(interactionSource)
     Surface(
         shape = shape,
-        color = BugListColors.SurfaceHigh,
+        color = colors.SurfaceHigh,
         modifier = modifier
             .then(feedback.modifier)
-            .border(1.5.dp, BugListColors.Gold, shape)
+            .border(1.5.dp, colors.Gold, shape)
             .semantics { contentDescription = deleteLabel }
             .combinedClickable(
                 role = Role.Button,
@@ -258,7 +263,7 @@ private fun BackspaceButton(
                 fontSize = 26.sp,
                 lineHeight = 32.sp,
                 maxLines = 1,
-                color = BugListColors.Platinum,
+                color = colors.Platinum,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
@@ -274,6 +279,9 @@ private class KeyFeedback(val modifier: Modifier, val pulse: () -> Unit)
 /** Every accepted click flashes, including the first tap and accessibility activation. */
 @Composable
 private fun keyPressFeedback(interactionSource: MutableInteractionSource): KeyFeedback {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+    val motion = com.buglist.presentation.theme.LocalMotionEnabled.current
+    if (!motion) return KeyFeedback(Modifier) {}
     val press = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val pulseJob = remember { mutableStateOf<Job?>(null) }
@@ -316,14 +324,14 @@ private fun keyPressFeedback(interactionSource: MutableInteractionSource): KeyFe
             if (glow > 0f) {
                 // Layered strokes give a visible LED halo without an offscreen blur.
                 KeyHaloStrokes.forEach { (width, alpha) ->
-                    drawRoundRect(BugListColors.Gold.copy(alpha = alpha * glow),
+                    drawRoundRect(colors.Gold.copy(alpha = alpha * glow),
                         cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(width.dp.toPx()))
                 }
             }
             drawContent()
             if (glow > 0f) {
                 val corner = CornerRadius(14.dp.toPx())
-                drawRoundRect(BugListColors.Gold.copy(alpha = 0.28f * glow), cornerRadius = corner)
+                drawRoundRect(colors.Gold.copy(alpha = 0.28f * glow), cornerRadius = corner)
                 drawRoundRect(Color.White.copy(alpha = 0.95f * glow), cornerRadius = corner,
                     style = Stroke(3.dp.toPx()))
             }

@@ -14,6 +14,8 @@ import com.buglist.domain.repository.DividerRepository
 import com.buglist.domain.repository.PaymentRepository
 import com.buglist.domain.repository.PersonRepository
 import com.buglist.domain.repository.TagRepository
+import com.buglist.domain.repository.LedgerTransaction
+import com.buglist.data.repository.RoomLedgerTransaction
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -29,6 +31,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    abstract fun bindLedgerTransaction(impl: RoomLedgerTransaction): LedgerTransaction
 
     @Binds
     @Singleton

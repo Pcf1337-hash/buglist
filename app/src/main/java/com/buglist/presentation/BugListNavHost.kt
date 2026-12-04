@@ -101,12 +101,13 @@ fun BugListNavHost(
         }
     }
 
+    val motionEnabled = com.buglist.presentation.theme.LocalMotionEnabled.current
     NavHost(
         navController = navController,
         startDestination = Routes.AUTH
     ) {
         // ── Auth ─────────────────────────────────────────────────────────────
-        bugListScreen(Routes.AUTH) {
+        bugListScreen(motionEnabled, Routes.AUTH) {
             val viewModel: AuthViewModel = hiltViewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -139,7 +140,7 @@ fun BugListNavHost(
         }
 
         // ── Dashboard ────────────────────────────────────────────────────────
-        bugListScreen(Routes.DASHBOARD) {
+        bugListScreen(motionEnabled, Routes.DASHBOARD) {
             var showAddItemChoice by remember { mutableStateOf(false) }
             var showAddPerson    by remember { mutableStateOf(false) }
             var showAddDivider   by remember { mutableStateOf(false) }
@@ -218,6 +219,7 @@ fun BugListNavHost(
 
         // ── Person Detail ────────────────────────────────────────────────────
         bugListScreen(
+            motionEnabled = motionEnabled,
             route = Routes.PERSON_DETAIL,
             arguments = listOf(navArgument("personId") { type = NavType.LongType })
         ) {
@@ -227,7 +229,7 @@ fun BugListNavHost(
         }
 
         // ── Statistics ───────────────────────────────────────────────────────
-        bugListScreen(Routes.STATISTICS) {
+        bugListScreen(motionEnabled, Routes.STATISTICS) {
             StatisticsScreen(
                 onBack = { navController.popBackStack() },
                 onNavigateToPerson = { personId ->
@@ -237,7 +239,7 @@ fun BugListNavHost(
         }
 
         // ── Settings ─────────────────────────────────────────────────────────
-        bugListScreen(Routes.SETTINGS) {
+        bugListScreen(motionEnabled, Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
                 onDeleteAll = {
@@ -254,6 +256,7 @@ fun BugListNavHost(
 }
 
 private fun NavGraphBuilder.bugListScreen(
+    motionEnabled: Boolean,
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
     content: @Composable androidx.compose.animation.AnimatedContentScope.(NavBackStackEntry) -> Unit
@@ -262,13 +265,13 @@ private fun NavGraphBuilder.bugListScreen(
         route = route,
         arguments = arguments,
         enterTransition = {
-            fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+            if (!motionEnabled) androidx.compose.animation.EnterTransition.None else fadeIn(tween(240, easing = FastOutSlowInEasing)) +
                 slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 10 }
         },
-        exitTransition = { fadeOut(tween(160)) },
-        popEnterTransition = { fadeIn(tween(220, easing = FastOutSlowInEasing)) },
+        exitTransition = { if (!motionEnabled) androidx.compose.animation.ExitTransition.None else fadeOut(tween(160)) },
+        popEnterTransition = { if (!motionEnabled) androidx.compose.animation.EnterTransition.None else fadeIn(tween(220, easing = FastOutSlowInEasing)) },
         popExitTransition = {
-            fadeOut(tween(180)) +
+            if (!motionEnabled) androidx.compose.animation.ExitTransition.None else fadeOut(tween(180)) +
                 slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 10 }
         },
         content = content

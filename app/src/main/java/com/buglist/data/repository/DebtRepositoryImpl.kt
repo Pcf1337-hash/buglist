@@ -91,15 +91,19 @@ class DebtRepositoryImpl @Inject constructor(
 
     override suspend fun addDebtEntry(debtEntry: DebtEntry): Long {
         val id = debtEntryDao.insert(debtEntry.toEntity())
-        _changeVersion.update { it + 1 }
-        syncScheduler.afterDebtChanged(id, debtEntry.personId)
+        afterLedgerCommit {
+            _changeVersion.update { it + 1 }
+            syncScheduler.afterDebtChanged(id, debtEntry.personId)
+        }
         return id
     }
 
     override suspend fun updateDebtEntry(debtEntry: DebtEntry) {
         debtEntryDao.update(debtEntry.toEntity())
-        _changeVersion.update { it + 1 }
-        syncScheduler.afterDebtChanged(debtEntry.id, debtEntry.personId)
+        afterLedgerCommit {
+            _changeVersion.update { it + 1 }
+            syncScheduler.afterDebtChanged(debtEntry.id, debtEntry.personId)
+        }
     }
 
     override suspend fun deleteDebtEntry(debtEntry: DebtEntry) {
@@ -120,15 +124,19 @@ class DebtRepositoryImpl @Inject constructor(
     override suspend fun deleteAllDebtsForPerson(personId: Long) {
         syncScheduler.beforePersonWipe(personId)
         debtEntryDao.deleteAllForPerson(personId)
-        _changeVersion.update { it + 1 }
-        syncScheduler.afterLocalChange(personId)
+        afterLedgerCommit {
+            _changeVersion.update { it + 1 }
+            syncScheduler.afterLocalChange(personId)
+        }
     }
 
     override suspend fun updateDebtStatus(debtEntryId: Long, status: DebtStatus) {
         val personId = debtEntryDao.getDebtEntryOnce(debtEntryId)?.personId
         debtEntryDao.updateStatus(debtEntryId, status.name)
-        _changeVersion.update { it + 1 }
-        if (personId != null) syncScheduler.afterDebtChanged(debtEntryId, personId)
+        afterLedgerCommit {
+            _changeVersion.update { it + 1 }
+            if (personId != null) syncScheduler.afterDebtChanged(debtEntryId, personId)
+        }
     }
 
     override suspend fun getOpenDebtsForPerson(

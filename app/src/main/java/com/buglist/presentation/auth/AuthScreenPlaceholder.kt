@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.R
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.BugListTypography
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
@@ -34,10 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
  */
 @Composable
 fun AuthScreenPlaceholder() {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BugListColors.Background),
+            .background(colors.Background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -47,7 +48,7 @@ fun AuthScreenPlaceholder() {
             Text(
                 text = stringResource(R.string.auth_title),
                 style = BugListTypography.displayLarge,
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 textAlign = TextAlign.Center
             )
 
@@ -56,7 +57,7 @@ fun AuthScreenPlaceholder() {
             Icon(
                 imageVector = Icons.Default.Fingerprint,
                 contentDescription = "Authenticate",
-                tint = BugListColors.Gold,
+                tint = colors.Gold,
                 modifier = Modifier.size(96.dp)
             )
 
@@ -65,7 +66,7 @@ fun AuthScreenPlaceholder() {
             Text(
                 text = stringResource(R.string.auth_subtitle),
                 style = BugListTypography.bodyLarge,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 textAlign = TextAlign.Center
             )
         }

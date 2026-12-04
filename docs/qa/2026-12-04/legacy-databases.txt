@@ -1,0 +1,6 @@
+
+com.buglist.data.local.LegacyDatabaseCompatibilityTest:.........
+
+Time: 18.993
+
+OK (9 tests)

@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 
 /**
@@ -27,7 +26,7 @@ import com.buglist.presentation.theme.OswaldFontFamily
  *
  * Cyan fill, near-black text, a light rim. No blur: elevation shadows use a
  * RenderEffect and have stalled the emulator RenderThread.
- * Disabled state uses [BugListColors.GoldDim].
+ * Disabled state uses [colors.GoldDim].
  */
 @Composable
 fun GoldButton(
@@ -37,23 +36,25 @@ fun GoldButton(
     modifier: Modifier = Modifier,
     emphasized: Boolean = false
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val shape = RoundedCornerShape(20.dp)
-    val fill = if (emphasized) Color(0xFFFFD35A) else BugListColors.Gold
-    val rim = if (emphasized) Color(0xFFFFF0BD) else BugListColors.BorderGold
+    val fill = if (emphasized) Color(0xFFFFD35A) else colors.Gold
+    val rim = if (emphasized) Color(0xFFFFF0BD) else colors.BorderGold
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = fill,
-            contentColor = BugListColors.SurfaceDark,
-            disabledContainerColor = if (emphasized) BugListColors.SurfaceOverlay else BugListColors.GoldDim,
-            disabledContentColor = if (emphasized) BugListColors.TextSecondary else BugListColors.SurfaceDark
+            contentColor = colors.SurfaceDark,
+            disabledContainerColor = if (emphasized) colors.SurfaceOverlay else colors.GoldDim,
+            disabledContentColor = if (emphasized) colors.TextSecondary else colors.SurfaceDark
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (emphasized) 64.dp else 56.dp)
-            .border(if (emphasized) 2.dp else 1.dp, if (enabled) rim else BugListColors.BorderSubtle, shape)
+            .border(if (emphasized) 2.dp else 1.dp, if (enabled) rim else colors.BorderSubtle, shape)
     ) {
         if (emphasized) {
             Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(22.dp))

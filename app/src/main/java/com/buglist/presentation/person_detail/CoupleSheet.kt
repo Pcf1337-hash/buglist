@@ -25,7 +25,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.buglist.R
 import com.buglist.MainActivity
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
@@ -35,6 +34,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable
 internal fun QrScanner(onCode: (String) -> Unit) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val context = LocalContext.current
     val activity = remember(context) { context.bugListActivity() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -64,7 +65,7 @@ internal fun QrScanner(onCode: (String) -> Unit) {
         Text(
             text = stringResource(if (cameraError) R.string.wizard_camera_error else R.string.couple_camera_needed),
             fontFamily = RobotoCondensedFontFamily,
-            color = BugListColors.TextSecondary
+            color = colors.TextSecondary
         )
         return
     }
@@ -143,7 +144,7 @@ internal fun QrScanner(onCode: (String) -> Unit) {
         }
     }
     if (cameraError) {
-        Text(stringResource(R.string.wizard_camera_error), color = BugListColors.Orange,
+        Text(stringResource(R.string.wizard_camera_error), color = colors.Orange,
             fontFamily = RobotoCondensedFontFamily)
     }
 }

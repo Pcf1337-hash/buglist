@@ -31,7 +31,7 @@ class PermissionLeaveGuardTest {
         guard.lockOnLeaveHint()
         guard.endRequest()
         guard.onResumed()
-        assertFalse(guard.lockOnStop(false))
+        assertTrue(guard.lockOnStop(false))
         assertTrue(guard.lockOnLeaveHint())
     }
     @Test fun configurationChangeIsNotAUserLeave() {
@@ -40,4 +40,11 @@ class PermissionLeaveGuardTest {
         guard.lockOnLeaveHint()
         assertFalse(guard.lockOnStop(true))
     }
+    @Test fun screenOffWithoutLeaveHintStillLocks() {
+        assertTrue(PermissionLeaveGuard().lockOnStop(false))
+    }
+    @Test fun configurationChangeWithoutPermissionRetainsSession() {
+        assertFalse(PermissionLeaveGuard().lockOnStop(true))
+    }
+
 }

@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.R
 import com.buglist.domain.model.DebtStatus
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
 /**
@@ -31,26 +30,28 @@ fun StatusChip(
     status: DebtStatus,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val (containerColor, contentColor, borderColor) = when (status) {
         DebtStatus.OPEN -> Triple(
             Color.Transparent,
-            BugListColors.Gold,
-            BugListColors.Gold
+            colors.Gold,
+            colors.Gold
         )
         DebtStatus.PARTIAL -> Triple(
-            BugListColors.Orange,
-            BugListColors.Background,
-            BugListColors.Orange
+            colors.Orange,
+            colors.Background,
+            colors.Orange
         )
         DebtStatus.PAID -> Triple(
-            BugListColors.DebtGreen,
-            BugListColors.Background,
-            BugListColors.DebtGreen
+            colors.DebtGreen,
+            colors.Background,
+            colors.DebtGreen
         )
         DebtStatus.CANCELLED -> Triple(
-            BugListColors.SurfaceHigh,
-            BugListColors.TextSecondary,
-            BugListColors.BorderSubtle
+            colors.SurfaceHigh,
+            colors.TextSecondary,
+            colors.BorderSubtle
         )
     }
 

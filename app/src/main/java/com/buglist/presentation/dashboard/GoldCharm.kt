@@ -49,12 +49,13 @@ import kotlin.math.roundToInt
 internal fun GoldCharm(width: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val motion = com.buglist.presentation.theme.LocalMotionEnabled.current
     var angle by remember { mutableFloatStateOf(0f) }
     var lift by remember { mutableFloatStateOf(0f) }
     var twist by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(context, lifecycle) {
+    LaunchedEffect(context, lifecycle, motion) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (!animationsEnabled(context)) return@repeatOnLifecycle
+            if (!motion || !animationsEnabled(context)) return@repeatOnLifecycle
             try {
                 animateCharm(context) { rotation, bounce, turn ->
                     angle = rotation.coerceIn(-11f, 11f)

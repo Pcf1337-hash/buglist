@@ -12,16 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.buglist.R
-import com.buglist.presentation.theme.BugListColors
 
 @Composable
 internal fun PaidHistoryOverview(onCopy: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Row(
-        modifier.fillMaxWidth().background(BugListColors.Surface).padding(horizontal = 12.dp),
+        modifier.fillMaxWidth().background(colors.Surface).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.End
     ) {
         TextButton(onClick = onCopy) {
-            Text(stringResource(R.string.paid_copy_list), color = BugListColors.Gold)
+            Text(stringResource(R.string.paid_copy_list), color = colors.Gold)
         }
     }
 }

@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.data.remote.UpdateState
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import com.buglist.util.DownloadState
@@ -58,14 +57,16 @@ fun StartupUpdateDialog(
     onSkip: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     AlertDialog(
         onDismissRequest = {
             // Only allow dismiss by back-press when not downloading
             if (downloadState !is DownloadState.Downloading) onDismiss()
         },
-        containerColor = BugListColors.Surface,
-        titleContentColor = BugListColors.Gold,
-        textContentColor = BugListColors.Platinum,
+        containerColor = colors.Surface,
+        titleContentColor = colors.Gold,
+        textContentColor = colors.Platinum,
         title = {
             Text(
                 text = when (downloadState) {
@@ -88,12 +89,12 @@ fun StartupUpdateDialog(
                 ) {
                     UpdateVersionBadge(
                         text = "v${updateState.currentVersion}",
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
-                    Text("→", color = BugListColors.Gold, fontWeight = FontWeight.Bold)
+                    Text("→", color = colors.Gold, fontWeight = FontWeight.Bold)
                     UpdateVersionBadge(
                         text = "v${updateState.newVersion}",
-                        color = BugListColors.DebtGreen
+                        color = colors.DebtGreen
                     )
                 }
 
@@ -109,7 +110,7 @@ fun StartupUpdateDialog(
                                     .heightIn(max = 300.dp)
                                     .border(
                                         width = 1.dp,
-                                        color = BugListColors.Divider,
+                                        color = colors.Divider,
                                         shape = RoundedCornerShape(16.dp)
                                     )
                             ) {
@@ -123,7 +124,7 @@ fun StartupUpdateDialog(
                                             androidx.compose.ui.unit.TextUnitType.Sp
                                         )
                                     ),
-                                    color = BugListColors.Platinum,
+                                    color = colors.Platinum,
                                     modifier = Modifier
                                         .verticalScroll(scrollState)
                                         .padding(12.dp)
@@ -143,21 +144,21 @@ fun StartupUpdateDialog(
                             text = progressText,
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 12.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         if (downloadState.progressFraction > 0f) {
                             LinearProgressIndicator(
                                 progress = { downloadState.progressFraction },
                                 modifier = Modifier.fillMaxWidth(),
-                                color = BugListColors.Gold,
-                                trackColor = BugListColors.Divider
+                                color = colors.Gold,
+                                trackColor = colors.Divider
                             )
                         } else {
                             LinearProgressIndicator(
                                 modifier = Modifier.fillMaxWidth(),
-                                color = BugListColors.Gold,
-                                trackColor = BugListColors.Divider
+                                color = colors.Gold,
+                                trackColor = colors.Divider
                             )
                         }
                     }
@@ -168,7 +169,7 @@ fun StartupUpdateDialog(
                             text = "Update heruntergeladen. Tippe INSTALLIEREN um die neue Version einzuspielen.",
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 13.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     }
 
@@ -178,7 +179,7 @@ fun StartupUpdateDialog(
                             text = downloadState.message,
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 13.sp,
-                            color = BugListColors.DebtRed
+                            color = colors.DebtRed
                         )
                     }
                 }
@@ -224,7 +225,7 @@ fun StartupUpdateDialog(
                         TextButton(onClick = onSkip) {
                             Text(
                                 text = "ÜBERSPRINGEN",
-                                color = BugListColors.Muted,
+                                color = colors.Muted,
                                 fontFamily = RobotoCondensedFontFamily
                             )
                         }
@@ -232,7 +233,7 @@ fun StartupUpdateDialog(
                     TextButton(onClick = onDismiss) {
                         Text(
                             text = "SPÄTER",
-                            color = BugListColors.Platinum,
+                            color = colors.Platinum,
                             fontFamily = RobotoCondensedFontFamily
                         )
                     }
@@ -244,6 +245,7 @@ fun StartupUpdateDialog(
 
 @Composable
 private fun UpdateVersionBadge(text: String, color: Color) {
+
     Surface(
         shape = RoundedCornerShape(4.dp),
         color = Color.Transparent,

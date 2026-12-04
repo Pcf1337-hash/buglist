@@ -53,7 +53,6 @@ import com.buglist.R
 import com.buglist.presentation.components.AmountInputPad
 import com.buglist.presentation.components.GoldButton
 import com.buglist.presentation.components.formatAmount
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import java.util.Locale
@@ -86,6 +85,8 @@ fun SettlementSheet(
     onSuccess: (snackbarMessage: String) -> Unit,
     viewModel: SettlementViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val openDebts by viewModel.openDebts.collectAsStateWithLifecycle()
     val sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -163,7 +164,7 @@ fun SettlementSheet(
                 Text(
                     stringResource(R.string.settlement_confirm_dialog_title),
                     fontFamily = OswaldFontFamily,
-                    color = BugListColors.Platinum
+                    color = colors.Platinum
                 )
             },
             text = {
@@ -173,7 +174,7 @@ fun SettlementSheet(
                         formatAmount(currentAmount, currency)
                     ),
                     fontFamily = RobotoCondensedFontFamily,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             },
             confirmButton = {
@@ -183,7 +184,7 @@ fun SettlementSheet(
                 }) {
                     Text(
                         stringResource(R.string.action_confirm),
-                        color = BugListColors.Gold,
+                        color = colors.Gold,
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold
                     )
@@ -193,11 +194,11 @@ fun SettlementSheet(
                 TextButton(onClick = { showConfirmDialog = false }) {
                     Text(
                         stringResource(R.string.action_cancel),
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 }
             },
-            containerColor = BugListColors.Surface
+            containerColor = colors.Surface
         )
     }
 
@@ -210,7 +211,7 @@ fun SettlementSheet(
             shouldDismissOnBackPress = uiState !is SettlementUiState.Processing,
             shouldDismissOnClickOutside = false
         ),
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         when (val state = uiState) {
             is SettlementUiState.Processing, is SettlementUiState.Success -> {
@@ -220,7 +221,7 @@ fun SettlementSheet(
                         .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = BugListColors.Gold)
+                    CircularProgressIndicator(color = colors.Gold)
                 }
             }
 
@@ -235,7 +236,7 @@ fun SettlementSheet(
                         text = state.message,
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 14.sp,
-                        color = BugListColors.DebtRed,
+                        color = colors.DebtRed,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(16.dp))
@@ -282,6 +283,8 @@ private fun SettlementInputContent(
     onClose: () -> Unit,
     totalOpen: Double
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val isConfirmEnabled = parseAmountInput(amountInput) > 0.001 && totalOpen > 0.001
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val keyHeight = ((maxHeight - 220.dp) / 4).coerceIn(48.dp, 64.dp)
@@ -291,7 +294,7 @@ private fun SettlementInputContent(
                 IconButton(onClick = onClose) {
                     Icon(Icons.Default.Close,
                         contentDescription = stringResource(R.string.settlement_close),
-                        tint = BugListColors.Platinum)
+                        tint = colors.Platinum)
                 }
             }
             AmountInputPad(
@@ -324,6 +327,8 @@ private fun OverpaymentDialog(
     onTip: () -> Unit,
     onCounterDebt: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     // Direction label for the counter-debt entry
     val counterDebtDesc = if (isOwedToMe) {
         // person overpaid me → I now owe them
@@ -348,7 +353,7 @@ private fun OverpaymentDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
             shape = RoundedCornerShape(16.dp),
-            color = BugListColors.Surface
+            color = colors.Surface
         ) {
             Column(
                 modifier = Modifier.padding(24.dp)
@@ -359,7 +364,7 @@ private fun OverpaymentDialog(
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
-                    color = BugListColors.Gold
+                    color = colors.Gold
                 )
                 Spacer(Modifier.height(10.dp))
 
@@ -373,7 +378,7 @@ private fun OverpaymentDialog(
                     ),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 14.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
                 Spacer(Modifier.height(6.dp))
 
@@ -382,7 +387,7 @@ private fun OverpaymentDialog(
                     text = stringResource(R.string.settlement_overpay_question),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 14.sp,
-                    color = BugListColors.Platinum
+                    color = colors.Platinum
                 )
                 Spacer(Modifier.height(20.dp))
 
@@ -392,7 +397,7 @@ private fun OverpaymentDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BugListColors.Gold,
+                        containerColor = colors.Gold,
                         contentColor = androidx.compose.ui.graphics.Color.Black
                     )
                 ) {
@@ -407,7 +412,7 @@ private fun OverpaymentDialog(
                     text = counterDebtDesc,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 11.sp,
-                    color = BugListColors.Muted,
+                    color = colors.Muted,
                     modifier = Modifier.padding(start = 4.dp, top = 3.dp, bottom = 12.dp)
                 )
 
@@ -417,7 +422,7 @@ private fun OverpaymentDialog(
                         .fillMaxWidth()
                         .border(
                             width = 1.dp,
-                            color = BugListColors.Gold.copy(alpha = 0.45f),
+                            color = colors.Gold.copy(alpha = 0.45f),
                             shape = RoundedCornerShape(16.dp)
                         )
                 ) {
@@ -431,7 +436,7 @@ private fun OverpaymentDialog(
                             fontFamily = OswaldFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = BugListColors.Platinum
+                            color = colors.Platinum
                         )
                     }
                 }
@@ -439,7 +444,7 @@ private fun OverpaymentDialog(
                     text = stringResource(R.string.settlement_overpay_tip_desc),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 11.sp,
-                    color = BugListColors.Muted,
+                    color = colors.Muted,
                     modifier = Modifier.padding(start = 4.dp, top = 3.dp, bottom = 8.dp)
                 )
 

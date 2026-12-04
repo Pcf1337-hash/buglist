@@ -24,7 +24,6 @@ import com.buglist.R
 import com.buglist.domain.model.RepaymentHistoryItem
 import com.buglist.domain.model.debtSerial
 import com.buglist.domain.model.paymentProgress
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import java.text.SimpleDateFormat
@@ -38,32 +37,34 @@ fun RepaymentCard(
     onAmountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val entry = item.debt.entry
     val date = SimpleDateFormat("dd.MM.yyyy · HH:mm", Locale.GERMAN)
     val title = stringResource(if (item.payment == null) R.string.repayment_legacy
         else if (entry.isOwedToMe) R.string.repayment_received else R.string.repayment_sent)
     Surface(
         modifier = modifier.fillMaxWidth().animateContentSize(),
-        color = BugListColors.SurfaceCard,
+        color = colors.SurfaceCard,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, BugListColors.BorderSubtle)
+        border = BorderStroke(1.dp, colors.BorderSubtle)
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, fontFamily = RobotoCondensedFontFamily, fontSize = 14.sp,
-                        color = BugListColors.TextSecondary)
+                        color = colors.TextSecondary)
                     Text(item.date?.let { date.format(Date(it)) }
                         ?: stringResource(R.string.paid_date_unknown),
                         fontFamily = RobotoCondensedFontFamily, fontSize = 13.sp,
-                        color = BugListColors.TextSecondary)
+                        color = colors.TextSecondary)
                 }
                 Text(
                     formatAmount(item.amount, entry.currency),
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp,
-                    color = if (entry.isOwedToMe) BugListColors.DebtGreen else BugListColors.TextPrimary,
+                    color = if (entry.isOwedToMe) colors.DebtGreen else colors.TextPrimary,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .clickable(
@@ -74,37 +75,37 @@ fun RepaymentCard(
                 )
             }
             if (expanded) {
-                HorizontalDivider(color = BugListColors.Divider)
+                HorizontalDivider(color = colors.Divider)
                 if (!entry.description.isNullOrBlank()) {
                     Text(entry.description, fontFamily = RobotoCondensedFontFamily,
-                        color = BugListColors.TextPrimary, fontSize = 15.sp)
+                        color = colors.TextPrimary, fontSize = 15.sp)
                 }
                 Text(stringResource(R.string.paid_original_date, date.format(Date(entry.date))),
                     fontFamily = RobotoCondensedFontFamily, fontSize = 13.sp,
-                    color = BugListColors.TextSecondary)
+                    color = colors.TextSecondary)
                 Text(debtSerial(entry.createdAt, entry.id, entry.syncSerial),
                     fontFamily = RobotoCondensedFontFamily, fontSize = 12.sp,
-                    color = BugListColors.TextMuted)
+                    color = colors.TextMuted)
                 item.debt.paymentProgress().forEach { step ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (step.payment.date > 0) date.format(Date(step.payment.date))
                             else stringResource(R.string.paid_date_unknown),
                             modifier = Modifier.weight(1f),
                             fontFamily = RobotoCondensedFontFamily, fontSize = 13.sp,
-                            color = BugListColors.TextSecondary)
+                            color = colors.TextSecondary)
                         Text(formatAmount(step.payment.amount, entry.currency),
                             fontFamily = OswaldFontFamily, fontSize = 17.sp,
                             fontWeight = if (step.payment.id == item.payment?.id) FontWeight.Bold else FontWeight.Normal,
-                            color = BugListColors.TextPrimary)
+                            color = colors.TextPrimary)
                     }
                     if (!step.payment.note.isNullOrBlank()) {
                         Text(step.payment.note, fontFamily = RobotoCondensedFontFamily,
-                            fontSize = 13.sp, color = BugListColors.TextSecondary)
+                            fontSize = 13.sp, color = colors.TextSecondary)
                     }
                 }
                 if (item.payment == null) {
                     Text(stringResource(R.string.paid_no_records), fontSize = 13.sp,
-                        fontFamily = RobotoCondensedFontFamily, color = BugListColors.TextSecondary)
+                        fontFamily = RobotoCondensedFontFamily, color = colors.TextSecondary)
                 }
             }
         }

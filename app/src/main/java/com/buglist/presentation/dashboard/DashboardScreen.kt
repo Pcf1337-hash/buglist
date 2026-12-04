@@ -105,7 +105,6 @@ import com.buglist.presentation.components.formatAmount
 import com.buglist.presentation.components.PersonAvatar
 import com.buglist.presentation.components.UpdateDialog
 import com.buglist.presentation.theme.BebasNeueFontFamily
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import com.buglist.util.KEY_AMBIENT_MOTION
@@ -140,6 +139,8 @@ fun DashboardScreen(
     onSettings: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState    by viewModel.uiState.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val context    = LocalContext.current
@@ -221,7 +222,7 @@ fun DashboardScreen(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 24.sp,
-                                color = BugListColors.Gold
+                                color = colors.Gold
                             )
                         },
                         actions = {
@@ -234,7 +235,7 @@ fun DashboardScreen(
                                         Icon(
                                             imageVector = Icons.Default.Close,
                                             contentDescription = stringResource(R.string.dashboard_search_close),
-                                            tint = BugListColors.Gold
+                                            tint = colors.Gold
                                         )
                                     }
                                 } else {
@@ -242,27 +243,27 @@ fun DashboardScreen(
                                         Icon(
                                             imageVector = Icons.Default.Search,
                                             contentDescription = stringResource(R.string.dashboard_search_hint),
-                                            tint = BugListColors.TextPrimary
+                                            tint = colors.TextPrimary
                                         )
                                     }
                                     IconButton(onClick = onStatistics) {
                                         Icon(
                                             imageVector = Icons.Default.BarChart,
                                             contentDescription = stringResource(R.string.nav_statistics),
-                                            tint = BugListColors.TextPrimary
+                                            tint = colors.TextPrimary
                                         )
                                     }
                                     IconButton(onClick = onSettings) {
                                         Icon(
                                             imageVector = Icons.Default.Settings,
                                             contentDescription = stringResource(R.string.nav_settings),
-                                            tint = BugListColors.TextPrimary
+                                            tint = colors.TextPrimary
                                         )
                                     }
                                 }
                             }
                         },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = BugListColors.SurfaceDark)
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.SurfaceDark)
                     )
                     if (searchActive && !editMode) {
                         OutlinedTextField(
@@ -272,7 +273,7 @@ fun DashboardScreen(
                             textStyle = TextStyle(
                                 fontFamily = RobotoCondensedFontFamily,
                                 fontSize = 18.sp,
-                                color = BugListColors.TextPrimary
+                                color = colors.TextPrimary
                             ),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             label = {
@@ -280,15 +281,15 @@ fun DashboardScreen(
                                     text = stringResource(R.string.dashboard_search_hint),
                                     fontFamily = RobotoCondensedFontFamily,
                                     fontSize = 16.sp,
-                                    color = BugListColors.TextMuted
+                                    color = colors.TextMuted
                                 )
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = BugListColors.TextPrimary,
-                                unfocusedTextColor = BugListColors.TextPrimary,
-                                cursorColor = BugListColors.Gold,
-                                focusedBorderColor = BugListColors.Gold,
-                                unfocusedBorderColor = BugListColors.BorderSubtle
+                                focusedTextColor = colors.TextPrimary,
+                                unfocusedTextColor = colors.TextPrimary,
+                                cursorColor = colors.Gold,
+                                focusedBorderColor = colors.Gold,
+                                unfocusedBorderColor = colors.BorderSubtle
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -297,9 +298,9 @@ fun DashboardScreen(
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
-                    HorizontalDivider(color = BugListColors.BorderSubtle, thickness = 0.5.dp)
+                    HorizontalDivider(color = colors.BorderSubtle, thickness = 0.5.dp)
                 }
-                if (hasBalance && charmEnabled && atDashboardTop && !searchActive && !editMode) {
+                if (com.buglist.presentation.theme.LocalAppDesign.current in listOf(com.buglist.presentation.theme.AppDesign.CLASSIC, com.buglist.presentation.theme.AppDesign.GOLD) && hasBalance && charmEnabled && atDashboardTop && !searchActive && !editMode) {
                     val charmWidth = (maxWidth * 0.36f).coerceAtMost(126.dp)
                     if (charmWidth >= 92.dp) {
                         ToolbarCharm(charmWidth, Modifier.matchParentSize())
@@ -312,8 +313,8 @@ fun DashboardScreen(
                 FloatingActionButton(
                     onClick = onAddItem,
                     modifier = Modifier.size(64.dp),
-                    containerColor = BugListColors.Gold,
-                    contentColor = BugListColors.SurfaceDark
+                    containerColor = colors.Gold,
+                    contentColor = colors.SurfaceDark
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
@@ -331,7 +332,7 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize().padding(paddingValues)
                 ) {
-                    CircularProgressIndicator(color = BugListColors.Gold)
+                    CircularProgressIndicator(color = colors.Gold)
                 }
             }
 
@@ -359,7 +360,7 @@ fun DashboardScreen(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
-                                color = BugListColors.Gold,
+                                color = colors.Gold,
                                 letterSpacing = 3.sp,
                                 modifier = Modifier.weight(1f)
                             )
@@ -372,7 +373,7 @@ fun DashboardScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = "Fertig",
-                                    tint = BugListColors.Gold,
+                                    tint = colors.Gold,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
@@ -381,7 +382,7 @@ fun DashboardScreen(
                                     fontFamily = OswaldFontFamily,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
-                                    color = BugListColors.Gold
+                                    color = colors.Gold
                                 )
                             }
                         }
@@ -398,8 +399,8 @@ fun DashboardScreen(
                                     )
                                     Surface(
                                         shadowElevation = elevation,
-                                        color = if (isDragging) BugListColors.SurfaceOverlay
-                                                else BugListColors.SurfaceDark
+                                        color = if (isDragging) colors.SurfaceOverlay
+                                                else colors.SurfaceDark
                                     ) {
                                         when (item) {
                                             is DashboardListItem.PersonItem ->
@@ -422,7 +423,7 @@ fun DashboardScreen(
                                                 )
                                         }
                                         HorizontalDivider(
-                                            color = BugListColors.Divider,
+                                            color = colors.Divider,
                                             modifier = Modifier.padding(horizontal = 16.dp)
                                         )
                                     }
@@ -464,7 +465,7 @@ fun DashboardScreen(
                                         fontFamily = OswaldFontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
-                                        color = BugListColors.TextSecondary,
+                                        color = colors.TextSecondary,
                                         letterSpacing = 3.sp,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -478,7 +479,7 @@ fun DashboardScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Edit,
                                                 contentDescription = "Reihenfolge anpassen",
-                                                tint = BugListColors.TextMuted,
+                                                tint = colors.TextMuted,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -518,13 +519,14 @@ fun DashboardScreen(
                                     is DashboardListItem.PersonItem -> {
                                         PersonCard(
                                             personWithBalance = item.data,
-                                            onClick = { onPersonClick(item.data.person.id) }
+                                            onClick = { onPersonClick(item.data.person.id) },
+                                            modifier = if (com.buglist.presentation.theme.LocalMotionEnabled.current) Modifier.animateItem() else Modifier
                                         )
                                         // Suppress thin separator if next item is a custom DividerItem
                                         val nextItem = displayItems.getOrNull(index + 1)
                                         if (nextItem !is DashboardListItem.DividerItem) {
                                             HorizontalDivider(
-                                                color = BugListColors.BorderSubtle,
+                                                color = colors.BorderSubtle,
                                                 modifier = Modifier.padding(horizontal = 16.dp)
                                             )
                                         }
@@ -552,7 +554,7 @@ fun DashboardScreen(
                                             fontFamily = OswaldFontFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp,
-                                            color = BugListColors.TextSecondary,
+                                            color = colors.TextSecondary,
                                             letterSpacing = 2.sp,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -565,7 +567,7 @@ fun DashboardScreen(
                                             contentDescription = stringResource(
                                                 R.string.settings_group_inactive
                                             ),
-                                            tint = BugListColors.TextMuted
+                                            tint = colors.TextMuted
                                         )
                                     }
                                 }
@@ -580,7 +582,7 @@ fun DashboardScreen(
                                             onClick = { onPersonClick(person.data.person.id) }
                                         )
                                         HorizontalDivider(
-                                            color = BugListColors.BorderSubtle,
+                                            color = colors.BorderSubtle,
                                             modifier = Modifier.padding(horizontal = 16.dp)
                                         )
                                     }
@@ -596,6 +598,7 @@ fun DashboardScreen(
 
 @Composable
 private fun ToolbarCharm(width: Dp, modifier: Modifier = Modifier) {
+
     // Place the mount inside the toolbar and let the chain extend over the balance.
     Layout(content = { GoldCharm(width) }, modifier = modifier) { measurables, constraints ->
         val charm = measurables.single().measure(Constraints(maxWidth = constraints.maxWidth))
@@ -615,6 +618,8 @@ private fun EditablePersonRow(
     personWithBalance: PersonWithBalance,
     dragHandleModifier: Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -634,21 +639,21 @@ private fun EditablePersonRow(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = BugListColors.TextPrimary
+                color = colors.TextPrimary
             )
             if (personWithBalance.openCount > 0) {
                 Text(
                     text = "${personWithBalance.openCount} ${stringResource(R.string.dashboard_open_debts)}",
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 12.sp,
-                    color = BugListColors.TextSecondary
+                    color = colors.TextSecondary
                 )
             }
         }
         Icon(
             imageVector = Icons.Default.DragHandle,
             contentDescription = "Ziehen zum Sortieren",
-            tint = BugListColors.TextMuted,
+            tint = colors.TextMuted,
             modifier = dragHandleModifier.size(24.dp)
         )
     }
@@ -661,6 +666,8 @@ private fun EditableDividerRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -672,7 +679,7 @@ private fun EditableDividerRow(
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = stringResource(R.string.divider_edit_content_description),
-                tint = BugListColors.Gold,
+                tint = colors.Gold,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -681,7 +688,7 @@ private fun EditableDividerRow(
             Icon(
                 imageVector = Icons.Default.Delete,
                 contentDescription = stringResource(R.string.divider_delete_content_description),
-                tint = BugListColors.DebtRed,
+                tint = colors.DebtRed,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -693,7 +700,7 @@ private fun EditableDividerRow(
         Icon(
             imageVector = Icons.Default.DragHandle,
             contentDescription = "Ziehen zum Sortieren",
-            tint = BugListColors.Muted,
+            tint = colors.Muted,
             modifier = dragHandleModifier.size(24.dp)
         )
     }
@@ -718,6 +725,7 @@ private fun EditableDividerRow(
  */
 @Composable
 fun DividerRow(divider: Divider) {
+
     val lineColor = Color(divider.color)
 
     if (divider.lineStyle == DividerLineStyle.ARROW) {
@@ -730,6 +738,7 @@ fun DividerRow(divider: Divider) {
 /** `<<< LABEL >>>` — no lines, purely text-based. */
 @Composable
 private fun ArrowDividerRow(label: String, color: Color) {
+
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -779,6 +788,7 @@ private fun ArrowDividerRow(label: String, color: Color) {
  */
 @Composable
 private fun LineDividerRow(divider: Divider, lineColor: Color) {
+
     val strokeDp: Dp = if (divider.lineStyle == DividerLineStyle.THICK) 3.dp else 1.dp
     val dashed = divider.lineStyle == DividerLineStyle.DASHED
 
@@ -880,6 +890,7 @@ private fun DividerLine(
     strokeDp: Dp,
     modifier: Modifier = Modifier
 ) {
+
     val density  = LocalDensity.current
     val strokePx = with(density) { strokeDp.toPx() }
 
@@ -900,13 +911,16 @@ private fun DividerLine(
 @Composable
 private fun PersonCard(
     personWithBalance: PersonWithBalance,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val balance = personWithBalance.netBalance
     val accent = when {
-        balance > 0.001 -> BugListColors.DebtGreen
-        balance < -0.001 -> BugListColors.DebtRed
-        else -> BugListColors.BorderSubtle
+        balance > 0.001 -> colors.DebtGreen
+        balance < -0.001 -> colors.DebtRed
+        else -> colors.BorderSubtle
     }
     val openLabel = stringResource(R.string.dashboard_open_debts)
     val directionLabel = when {
@@ -929,12 +943,12 @@ private fun PersonCard(
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 76.dp)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = rowDescription }
-            .background(BugListColors.SurfaceCard)
+            .background(colors.SurfaceCard)
             .padding(end = 16.dp)
     ) {
         Box(
@@ -961,14 +975,14 @@ private fun PersonCard(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 18.sp,
-                color = BugListColors.TextPrimary
+                color = colors.TextPrimary
             )
             if (personWithBalance.openCount > 0) {
                 Text(
                     text = "${personWithBalance.openCount} ${stringResource(R.string.dashboard_open_debts)}",
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.TextSecondary
+                    color = colors.TextSecondary
                 )
             }
         }
@@ -994,17 +1008,23 @@ private fun DashboardSummaryHeader(
     totalOwedToMe: Double,
     totalIOwe: Double
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
+    if (com.buglist.presentation.theme.LocalAppDesign.current != com.buglist.presentation.theme.AppDesign.CLASSIC) {
+        OrbitBalanceHeader(totalBalance, totalOwedToMe, totalIOwe)
+        return
+    }
     // Color mirrors AmountText logic
     val heroColor = when {
-        totalBalance > 0.001  -> BugListColors.DebtGreen
-        totalBalance < -0.001 -> BugListColors.DebtRed
-        else                  -> BugListColors.Gold
+        totalBalance > 0.001  -> colors.DebtGreen
+        totalBalance < -0.001 -> colors.DebtRed
+        else                  -> colors.Gold
     }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(BugListColors.SurfaceCard)
+            .background(colors.SurfaceCard)
             .padding(horizontal = 16.dp, vertical = 18.dp)
     ) {
         Text(
@@ -1012,7 +1032,7 @@ private fun DashboardSummaryHeader(
             fontFamily = RobotoCondensedFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 11.sp,
-            color = BugListColors.TextMuted,
+            color = colors.TextMuted,
             letterSpacing = 2.sp
         )
         Spacer(Modifier.height(4.dp))
@@ -1050,10 +1070,12 @@ private fun BalanceTile(
     positive: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val accentColor = if (positive) BugListColors.DebtGreen else BugListColors.DebtRed
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
+    val accentColor = if (positive) colors.DebtGreen else colors.DebtRed
     Surface(
         shape    = RoundedCornerShape(20.dp),
-        color    = BugListColors.SurfaceElevated,
+        color    = colors.SurfaceElevated,
         modifier = modifier
     ) {
         Column(
@@ -1075,7 +1097,7 @@ private fun BalanceTile(
                 fontFamily = RobotoCondensedFontFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
-                color = BugListColors.TextSecondary,
+                color = colors.TextSecondary,
                 letterSpacing = 0.6.sp
             )
             Spacer(Modifier.height(2.dp))
@@ -1091,6 +1113,7 @@ private fun BalanceTile(
 
 @Composable
 private fun DashboardEmptyState(onAddItem: () -> Unit) {
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxSize()

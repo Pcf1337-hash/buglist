@@ -2,6 +2,7 @@ package com.buglist.presentation.settings
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -74,7 +75,6 @@ import com.buglist.R
 import com.buglist.data.remote.UpdateState
 import com.buglist.presentation.components.GoldButton
 import com.buglist.presentation.components.StartupUpdateDialog
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import java.io.File
@@ -93,6 +93,8 @@ fun SettingsScreen(
     onDeleteAll: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiData by viewModel.uiData.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
@@ -262,29 +264,29 @@ fun SettingsScreen(
                 Text(
                     stringResource(R.string.settings_delete_all_title),
                     fontFamily = OswaldFontFamily,
-                    color = BugListColors.DebtRed
+                    color = colors.DebtRed
                 )
             },
             text = {
                 Text(
                     stringResource(R.string.settings_delete_all_message),
                     fontFamily = RobotoCondensedFontFamily,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteAllData()
                 }) {
-                    Text(stringResource(R.string.action_delete), color = BugListColors.DebtRed)
+                    Text(stringResource(R.string.action_delete), color = colors.DebtRed)
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissDeleteConfirm) {
-                    Text(stringResource(R.string.action_cancel), color = BugListColors.Muted)
+                    Text(stringResource(R.string.action_cancel), color = colors.Muted)
                 }
             },
-            containerColor = BugListColors.Surface
+            containerColor = colors.Surface
         )
     }
 
@@ -299,7 +301,7 @@ fun SettingsScreen(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
-                        color = BugListColors.Gold
+                        color = colors.Gold
                     )
                 },
                 navigationIcon = {
@@ -307,12 +309,12 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
-                            tint = BugListColors.Platinum
+                            tint = colors.Platinum
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BugListColors.Background
+                    containerColor = colors.Background
                 )
             )
         }
@@ -323,6 +325,19 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            item(key = "appearance") {
+                AppearanceSection(selected = uiData.appDesign, onSelect = viewModel::setAppDesign)
+            }
+            item {
+                SettingsSection(title = "BEWEGUNG") {
+                    SettingsToggleRow(
+                        label = "Animationen",
+                        sublabel = "Weiche Übergänge und animierte Fortschritte. Beachtet die Systemeinstellung.",
+                        checked = uiData.uiMotion,
+                        onCheckedChange = viewModel::setUiMotion
+                    )
+                }
+            }
             item {
                 SettingsSection(title = stringResource(R.string.settings_section_preferences)) {
                     CurrencyDropdown(
@@ -362,7 +377,7 @@ fun SettingsScreen(
                         enabled = !uiData.isExporting
                     )
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = BugListColors.Divider)
+                    HorizontalDivider(color = colors.Divider)
                     Spacer(Modifier.height(8.dp))
                     // ── Backup section ──────────────────────────────────────
                     Text(
@@ -370,7 +385,7 @@ fun SettingsScreen(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
-                        color = BugListColors.Muted,
+                        color = colors.Muted,
                         letterSpacing = 2.sp,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -382,8 +397,9 @@ fun SettingsScreen(
                     Spacer(Modifier.height(8.dp))
                     Surface(
                         onClick = { importFileLauncher.launch(arrayOf("*/*")) },
+                        enabled = !uiData.isImportingBackup && !uiData.isExportingBackup,
                         shape = RoundedCornerShape(16.dp),
-                        color = BugListColors.Gold.copy(alpha = 0.08f),
+                        color = colors.Gold.copy(alpha = 0.08f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -395,19 +411,19 @@ fun SettingsScreen(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = BugListColors.Gold,
+                                color = colors.Gold,
                                 letterSpacing = 1.sp
                             )
                         }
                     }
                     // ────────────────────────────────────────────────────────
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = BugListColors.Divider)
+                    HorizontalDivider(color = colors.Divider)
                     Spacer(Modifier.height(8.dp))
                     Surface(
                         onClick = viewModel::showDeleteConfirm,
                         shape = RoundedCornerShape(16.dp),
-                        color = BugListColors.DebtRed.copy(alpha = 0.12f),
+                        color = colors.DebtRed.copy(alpha = 0.12f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -415,7 +431,7 @@ fun SettingsScreen(
                             fontFamily = OswaldFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = BugListColors.DebtRed,
+                            color = colors.DebtRed,
                             letterSpacing = 1.sp,
                             modifier = Modifier.padding(16.dp)
                         )
@@ -428,7 +444,7 @@ fun SettingsScreen(
                         Surface(
                             onClick = { viewModel.seedTestData() },
                             shape = RoundedCornerShape(16.dp),
-                            color = BugListColors.Gold.copy(alpha = 0.12f),
+                            color = colors.Gold.copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -439,7 +455,7 @@ fun SettingsScreen(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = if (uiData.isSeedingData) BugListColors.GoldDim else BugListColors.Gold,
+                                color = if (uiData.isSeedingData) colors.GoldDim else colors.Gold,
                                 letterSpacing = 1.sp,
                                 modifier = Modifier.padding(16.dp)
                             )
@@ -457,7 +473,7 @@ fun SettingsScreen(
                             text = stringResource(R.string.settings_version_label),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 14.sp,
-                            color = BugListColors.Muted,
+                            color = colors.Muted,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
@@ -465,7 +481,7 @@ fun SettingsScreen(
                             fontFamily = RobotoCondensedFontFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
-                            color = BugListColors.Platinum
+                            color = colors.Platinum
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -499,6 +515,8 @@ private fun TagsSection(
     showDescription: Boolean,
     onShowDescriptionChange: (Boolean) -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     var newTagText by remember { mutableStateOf("") }
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -507,13 +525,13 @@ private fun TagsSection(
             fontFamily = OswaldFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp,
-            color = BugListColors.Muted,
+            color = colors.Muted,
             letterSpacing = 2.sp,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = BugListColors.Surface,
+            color = colors.Surface,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -523,7 +541,7 @@ private fun TagsSection(
                         text = stringResource(R.string.settings_tags_empty),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 13.sp,
-                        color = BugListColors.Muted,
+                        color = colors.Muted,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 } else {
@@ -557,18 +575,18 @@ private fun TagsSection(
                                                 tag.name
                                             ),
                                             modifier = Modifier.size(14.dp),
-                                            tint = BugListColors.Muted
+                                            tint = colors.Muted
                                         )
                                     }
                                 },
                                 colors = InputChipDefaults.inputChipColors(
-                                    containerColor = BugListColors.SurfaceHigh,
-                                    labelColor = BugListColors.Platinum
+                                    containerColor = colors.SurfaceHigh,
+                                    labelColor = colors.Platinum
                                 ),
                                 border = InputChipDefaults.inputChipBorder(
                                     enabled = true,
                                     selected = false,
-                                    borderColor = BugListColors.Divider
+                                    borderColor = colors.Divider
                                 )
                             )
                         }
@@ -588,18 +606,18 @@ private fun TagsSection(
                             Text(
                                 text = stringResource(R.string.settings_tags_add_hint),
                                 fontFamily = RobotoCondensedFontFamily,
-                                color = BugListColors.Muted,
+                                color = colors.Muted,
                                 fontSize = 13.sp
                             )
                         },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BugListColors.Gold,
-                            unfocusedBorderColor = BugListColors.Divider,
-                            focusedTextColor = BugListColors.Platinum,
-                            unfocusedTextColor = BugListColors.Platinum,
-                            cursorColor = BugListColors.Gold
+                            focusedBorderColor = colors.Gold,
+                            unfocusedBorderColor = colors.Divider,
+                            focusedTextColor = colors.Platinum,
+                            unfocusedTextColor = colors.Platinum,
+                            cursorColor = colors.Gold
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = {
@@ -617,8 +635,8 @@ private fun TagsSection(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = BugListColors.Gold,
-                            contentColor = BugListColors.SurfaceDark
+                            containerColor = colors.Gold,
+                            contentColor = colors.SurfaceDark
                         ),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                     ) {
@@ -634,7 +652,7 @@ private fun TagsSection(
                 // Description field toggle — logically belongs with tags since both
                 // control what meta-data appears when creating a debt entry.
                 HorizontalDivider(
-                    color = BugListColors.Divider,
+                    color = colors.Divider,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
                 SettingsToggleRow(
@@ -653,22 +671,24 @@ private fun SettingsSection(
     title: String,
     content: @Composable () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
             text = title,
             fontFamily = OswaldFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp,
-            color = BugListColors.Muted,
+            color = colors.Muted,
             letterSpacing = 2.sp,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = BugListColors.Surface,
+            color = colors.Surface,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, BugListColors.BorderSubtle, RoundedCornerShape(20.dp))
+                .border(1.dp, colors.BorderSubtle, RoundedCornerShape(20.dp))
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 content()
@@ -680,6 +700,8 @@ private fun SettingsSection(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CurrencyDropdown(selected: String, onSelect: (String) -> Unit) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val currencies = listOf("EUR", "USD", "CHF", "GBP", "JPY")
     var expanded by remember { mutableStateOf(false) }
 
@@ -690,14 +712,14 @@ private fun CurrencyDropdown(selected: String, onSelect: (String) -> Unit) {
             readOnly = true,
             label = {
                 Text(stringResource(R.string.settings_currency_label),
-                    fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                    fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
             },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BugListColors.Gold,
-                unfocusedBorderColor = BugListColors.Divider,
-                focusedTextColor = BugListColors.Platinum,
-                unfocusedTextColor = BugListColors.Platinum
+                focusedBorderColor = colors.Gold,
+                unfocusedBorderColor = colors.Divider,
+                focusedTextColor = colors.Platinum,
+                unfocusedTextColor = colors.Platinum
             ),
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -706,14 +728,14 @@ private fun CurrencyDropdown(selected: String, onSelect: (String) -> Unit) {
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = BugListColors.SurfaceHigh
+            containerColor = colors.SurfaceHigh
         ) {
             currencies.forEach { currency ->
                 DropdownMenuItem(
                     text = {
                         Text(currency,
                             fontFamily = RobotoCondensedFontFamily,
-                            color = BugListColors.Platinum)
+                            color = colors.Platinum)
                     },
                     onClick = { onSelect(currency); expanded = false }
                 )
@@ -737,9 +759,14 @@ private fun SettingsToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
+            .toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -747,25 +774,25 @@ private fun SettingsToggleRow(
                 fontFamily = RobotoCondensedFontFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 14.sp,
-                color = BugListColors.Platinum
+                color = colors.Platinum
             )
             if (sublabel != null) {
                 Text(
                     text = sublabel,
                     fontFamily = RobotoCondensedFontFamily,
-                    fontSize = 11.sp,
-                    color = BugListColors.Muted
+                    fontSize = 12.sp,
+                    color = colors.Muted
                 )
             }
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = BugListColors.Gold,
-                checkedThumbColor = BugListColors.Background,
-                uncheckedTrackColor = BugListColors.Divider,
-                uncheckedThumbColor = BugListColors.Muted
+                checkedTrackColor = colors.Gold,
+                checkedThumbColor = colors.Background,
+                uncheckedTrackColor = colors.Divider,
+                uncheckedThumbColor = colors.Muted
             )
         )
     }

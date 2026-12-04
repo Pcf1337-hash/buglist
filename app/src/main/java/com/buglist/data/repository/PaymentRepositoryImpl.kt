@@ -46,7 +46,7 @@ class PaymentRepositoryImpl @Inject constructor(
         val id = paymentDao.insertPaymentAndUpdateStatus(entity, newStatus, debtEntryDao)
         val personId = debtEntryDao.getDebtEntryOnce(payment.debtEntryId)?.personId
         if (personId != null) {
-            syncScheduler.afterPaymentChanged(id, payment.debtEntryId, personId)
+            afterLedgerCommit { syncScheduler.afterPaymentChanged(id, payment.debtEntryId, personId) }
         }
         return id
     }

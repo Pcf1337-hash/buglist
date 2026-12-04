@@ -24,7 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,6 +50,7 @@ fun PersonAvatar(
     avatarImagePath: String? = null,
     modifier: Modifier = Modifier
 ) {
+
     // Load bitmap asynchronously from local file to avoid blocking composition.
     var loadedBitmap by remember(avatarImagePath) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(avatarImagePath) {
@@ -91,6 +91,8 @@ private fun InitialsAvatar(
     size: Dp,
     modifier: Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val initials = remember(name) {
         name.split(" ")
             .filter { it.isNotBlank() }
@@ -104,14 +106,14 @@ private fun InitialsAvatar(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(BugListColors.SurfaceHigh)
+            .background(colors.SurfaceHigh)
     ) {
         Text(
             text = initials,
             fontFamily = OswaldFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = (size.value * 0.36f).sp,
-            color = BugListColors.Gold
+            color = colors.Gold
         )
     }
 }

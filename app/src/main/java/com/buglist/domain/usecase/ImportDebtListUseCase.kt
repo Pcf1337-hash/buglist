@@ -7,6 +7,8 @@ import com.buglist.domain.model.Result
 import com.buglist.domain.repository.DebtRepository
 import com.buglist.domain.repository.PaymentRepository
 import com.buglist.domain.repository.TagRepository
+import com.buglist.domain.repository.LedgerTransaction
+import kotlinx.coroutines.CancellationException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import javax.inject.Inject
@@ -38,7 +40,8 @@ import javax.inject.Inject
 class ImportDebtListUseCase @Inject constructor(
     private val debtRepository: DebtRepository,
     private val paymentRepository: PaymentRepository,
-    private val tagRepository: TagRepository
+    private val tagRepository: TagRepository,
+    private val transaction: LedgerTransaction
 ) {
 
     suspend operator fun invoke(personId: Long, text: String): Result<Int> {
@@ -46,51 +49,59 @@ class ImportDebtListUseCase @Inject constructor(
         if (parsed.isEmpty()) {
             return Result.Error("Keine Einträge in der Liste gefunden")
         }
+        if (personId <= 0) return Result.Error("Ungültige Person")
+        if (parsed.any { entry -> entry.payments.sumOf { it.amount } > entry.amount + 0.001 }) {
+            return Result.Error("Zahlungen überschreiten den ursprünglichen Schuldbetrag")
+        }
         return try {
-            // Replace the full list for this person
-            debtRepository.deleteAllDebtsForPerson(personId)
+            transaction.run {
+                // Replace the full list for this person
+                debtRepository.deleteAllDebtsForPerson(personId)
 
-            var count = 0
-            for (parsedEntry in parsed) {
-                val entry = DebtEntry(
-                    personId = personId,
-                    amount = parsedEntry.amount,
-                    // The exported list is from the OTHER person's perspective:
-                    // their "+" (they're owed) = my "-" (I owe), and vice versa.
-                    isOwedToMe = !parsedEntry.isOwedToMe,
-                    description = parsedEntry.description,
-                    date = parsedEntry.date,
-                    status = DebtStatus.OPEN,
-                    currency = "EUR"
-                )
-                val debtId = debtRepository.addDebtEntry(entry)
-
-                // Apply parsed tags — getOrCreateTagByName ensures they exist in the DB
-                if (parsedEntry.tags.isNotEmpty()) {
-                    val tagIds = parsedEntry.tags.map { tagRepository.getOrCreateTagByName(it) }
-                    tagRepository.setTagsForDebtEntry(debtId, tagIds)
-                }
-
-                // Apply payments in chronological order to correctly compute PARTIAL / PAID
-                val sortedPayments = parsedEntry.payments.sortedBy { it.date }
-                var cumulativePaid = 0.0
-                for (payment in sortedPayments) {
-                    cumulativePaid += payment.amount
-                    val newRemaining = maxOf(0.0, parsedEntry.amount - cumulativePaid)
-                    val newStatus = if (newRemaining < 0.001) DebtStatus.PAID else DebtStatus.PARTIAL
-                    paymentRepository.insertPaymentAndUpdateStatus(
-                        payment = Payment(
-                            debtEntryId = debtId,
-                            amount = payment.amount,
-                            note = payment.note,
-                            date = payment.date
-                        ),
-                        newStatus = newStatus.name
+                var count = 0
+                for (parsedEntry in parsed) {
+                    val entry = DebtEntry(
+                        personId = personId,
+                        amount = parsedEntry.amount,
+                        // The exported list is from the OTHER person's perspective:
+                        // their "+" (they're owed) = my "-" (I owe), and vice versa.
+                        isOwedToMe = !parsedEntry.isOwedToMe,
+                        description = parsedEntry.description,
+                        date = parsedEntry.date,
+                        status = DebtStatus.OPEN,
+                        currency = "EUR"
                     )
+                    val debtId = debtRepository.addDebtEntry(entry)
+
+                    // Apply parsed tags — getOrCreateTagByName ensures they exist in the DB
+                    if (parsedEntry.tags.isNotEmpty()) {
+                        val tagIds = parsedEntry.tags.map { tagRepository.getOrCreateTagByName(it) }
+                        tagRepository.setTagsForDebtEntry(debtId, tagIds)
+                    }
+
+                    // Apply payments in chronological order to correctly compute PARTIAL / PAID
+                    val sortedPayments = parsedEntry.payments.sortedBy { it.date }
+                    var cumulativePaid = 0.0
+                    for (payment in sortedPayments) {
+                        cumulativePaid += payment.amount
+                        val newRemaining = maxOf(0.0, parsedEntry.amount - cumulativePaid)
+                        val newStatus = if (newRemaining < 0.001) DebtStatus.PAID else DebtStatus.PARTIAL
+                        paymentRepository.insertPaymentAndUpdateStatus(
+                            payment = Payment(
+                                debtEntryId = debtId,
+                                amount = payment.amount,
+                                note = payment.note,
+                                date = payment.date
+                            ),
+                            newStatus = newStatus.name
+                        )
+                    }
+                    count++
                 }
-                count++
+                Result.Success(count)
             }
-            Result.Success(count)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Error("Import fehlgeschlagen: ${e.message}", e)
         }
@@ -157,12 +168,13 @@ internal fun parseDebtList(text: String): List<ParsedDebtEntry> {
             entryMatch != null -> {
                 // Flush previous entry
                 currentEntry?.let { result.add(it.copy(payments = currentPayments.toList())) }
+                currentEntry = null
                 currentPayments = mutableListOf()
 
                 val (dateStr, sign, _, amountStr, meta) = entryMatch.destructured
                 val date = parseDate(dateStr)
                 val amount = parseGermanAmount(amountStr)
-                if (amount <= 0.0) continue // skip invalid amounts
+                if (!amount.isFinite() || amount <= 0.0) continue // skip invalid amounts
 
                 val (description, tags) = parseMeta(meta.trim())
                 currentEntry = ParsedDebtEntry(
@@ -176,10 +188,11 @@ internal fun parseDebtList(text: String): List<ParsedDebtEntry> {
             }
 
             paymentMatch != null -> {
+                if (currentEntry == null) continue
                 val (dateStr, _, amountStr, meta) = paymentMatch.destructured
                 val date = parseDate(dateStr)
                 val amount = parseGermanAmount(amountStr)
-                if (amount <= 0.0) continue
+                if (!amount.isFinite() || amount <= 0.0) continue
 
                 val note = meta.trim()
                     .removePrefix("·").trim()

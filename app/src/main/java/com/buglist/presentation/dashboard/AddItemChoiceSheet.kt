@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.R
 import com.buglist.presentation.components.GoldButton
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 
 /**
@@ -41,12 +40,14 @@ fun AddItemChoiceSheet(
     onAddDivider: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
 
@@ -55,7 +56,7 @@ fun AddItemChoiceSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = BugListColors.Platinum
+                color = colors.Platinum
             )
 
             Spacer(Modifier.height(20.dp))
@@ -80,10 +81,10 @@ fun AddItemChoiceSheet(
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = BugListColors.Gold
+                    contentColor = colors.Gold
                 ),
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp, BugListColors.Gold
+                    1.dp, colors.Gold
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {

@@ -2,6 +2,7 @@ package com.buglist.domain.usecase
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import com.buglist.data.backup.BackupCrypto
 import com.buglist.data.backup.BackupPayload
 import com.buglist.data.backup.BackupSummary
@@ -14,8 +15,10 @@ import com.buglist.data.local.dao.PersonDao
 import com.buglist.data.local.dao.TagDao
 import com.buglist.data.local.entity.DebtEntryTagCrossRef
 import com.buglist.domain.model.Result
+import com.buglist.domain.model.DebtStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import javax.crypto.AEADBadTagException
@@ -62,6 +65,7 @@ class ImportEncryptedBackupUseCase @Inject constructor(
             // Decrypt — throws AEADBadTagException if password wrong
             val jsonBytes = BackupCrypto.decrypt(fileBytes, password)
             val payload = Json.decodeFromString<BackupPayload>(jsonBytes.toString(Charsets.UTF_8))
+            validateBackupPayload(payload)
 
             val summary = BackupSummary(
                 personCount = payload.persons.size,
@@ -75,6 +79,7 @@ class ImportEncryptedBackupUseCase @Inject constructor(
         }.fold(
             onSuccess = { Result.Success(it) },
             onFailure = { e ->
+                if (e is CancellationException) throw e
                 val message = when (e) {
                     is AEADBadTagException -> "Falsches Passwort oder beschädigte Datei"
                     is IllegalArgumentException -> "Ungültige Backup-Datei: ${e.message}"
@@ -97,31 +102,70 @@ class ImportEncryptedBackupUseCase @Inject constructor(
     suspend fun applyBackup(payload: BackupPayload): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
-                // 1. Wipe everything — clearAllTables handles FK order automatically
-                appDatabase.clearAllTables()
+                // Validate again because callers may supply a payload directly.
+                validateBackupPayload(payload)
+                appDatabase.withTransaction {
+                    // Explicit FK-safe deletes avoid clearAllTables' checkpoint/VACUUM
+                    // maintenance inside this suspend transaction. Any failed insert
+                    // rolls back the complete replacement, including pairing metadata.
+                    val db = appDatabase.openHelper.writableDatabase
+                    listOf("debt_entry_tags", "payment_sync", "debt_sync", "sync_tombstones",
+                        "pairings", "payments", "debt_entries", "tags", "dividers", "persons")
+                        .forEach { table -> db.execSQL("DELETE FROM `$table`") }
 
-                // 2. Re-insert in FK-safe order (parents before children)
-                personDao.insertAll(payload.persons.map { it.toEntity() })
-                tagDao.insertAllTags(payload.tags.map { it.toEntity() })
-                debtEntryDao.insertAll(payload.debtEntries.map { it.toEntity() })
-                paymentDao.insertAll(payload.payments.map { it.toEntity() })
+                    // 2. Re-insert in FK-safe order (parents before children)
+                    personDao.insertAll(payload.persons.map { it.toEntity() })
+                    tagDao.insertAllTags(payload.tags.map { it.toEntity() })
+                    debtEntryDao.insertAll(payload.debtEntries.map { it.toEntity() })
+                    paymentDao.insertAll(payload.payments.map { it.toEntity() })
 
-                // CrossRefs — tagDao.insertCrossRefs already uses REPLACE strategy
-                if (payload.debtEntryTags.isNotEmpty()) {
-                    tagDao.insertCrossRefs(
-                        payload.debtEntryTags.map {
-                            DebtEntryTagCrossRef(
-                                debtEntryId = it.debtEntryId,
-                                tagId = it.tagId
-                            )
-                        }
-                    )
+                    // CrossRefs — tagDao.insertCrossRefs already uses REPLACE strategy
+                    if (payload.debtEntryTags.isNotEmpty()) {
+                        tagDao.insertCrossRefs(
+                            payload.debtEntryTags.map {
+                                DebtEntryTagCrossRef(
+                                    debtEntryId = it.debtEntryId,
+                                    tagId = it.tagId
+                                )
+                            }
+                        )
+                    }
+
+                    dividerDao.insertAll(payload.dividers.map { it.toEntity() })
                 }
-
-                dividerDao.insertAll(payload.dividers.map { it.toEntity() })
             }.fold(
                 onSuccess = { Result.Success(Unit) },
-                onFailure = { Result.Error("Restore fehlgeschlagen: ${it.message}", it) }
+                onFailure = {
+                    if (it is CancellationException) throw it
+                    Result.Error("Restore fehlgeschlagen: ${it.message}", it)
+                }
             )
         }
+}
+
+/** Reject malformed relationships before replacing any existing data. */
+internal fun validateBackupPayload(payload: BackupPayload) {
+    require(payload.schemaVersion in 1..9) { "Nicht unterstützte Backup-Version" }
+    fun ids(values: List<Long>, label: String): Set<Long> {
+        require(values.all { it > 0 } && values.toSet().size == values.size) {
+            "Ungültige oder doppelte IDs: $label"
+        }
+        return values.toSet()
+    }
+    val personIds = ids(payload.persons.map { it.id }, "Personen")
+    val debtIds = ids(payload.debtEntries.map { it.id }, "Einträge")
+    val tagIds = ids(payload.tags.map { it.id }, "Tags")
+    ids(payload.payments.map { it.id }, "Zahlungen")
+    ids(payload.dividers.map { it.id }, "Trenner")
+    require(payload.tags.map { it.name }.toSet().size == payload.tags.size) { "Doppelte Tag-Namen" }
+    require(payload.debtEntries.all {
+        it.personId in personIds && it.amount.isFinite() && it.amount > 0 &&
+            it.date > 0 && it.status in DebtStatus.entries.map { status -> status.name }
+    }) { "Ungültiger Schuldeintrag oder fehlende Person" }
+    require(payload.payments.all {
+        it.debtEntryId in debtIds && it.amount.isFinite() && it.amount > 0 && it.date > 0
+    }) { "Ungültige Zahlung oder fehlender Schuldeintrag" }
+    require(payload.debtEntryTags.all { it.debtEntryId in debtIds && it.tagId in tagIds }) {
+        "Ungültige Tag-Verknüpfung"
+    }
 }

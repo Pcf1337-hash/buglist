@@ -27,7 +27,7 @@ class SettleDebtsUseCaseTest {
     fun setup() {
         debtRepository = mockk()
         paymentRepository = mockk()
-        useCase = SettleDebtsUseCase(debtRepository, paymentRepository)
+        useCase = SettleDebtsUseCase(debtRepository, paymentRepository, TestLedgerTransaction)
         // Default stub: insertPaymentAndUpdateStatus returns a dummy ID
         coEvery { paymentRepository.insertPaymentAndUpdateStatus(any(), any()) } returns 1L
     }

@@ -1,0 +1,6 @@
+
+com.buglist.presentation.components.AppearanceTest:..
+
+Time: 6.586
+
+OK (2 tests)

@@ -37,7 +37,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.buglist.R
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -58,6 +57,8 @@ fun BackupPasswordDialog(
     onConfirm: (password: String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
@@ -71,7 +72,7 @@ fun BackupPasswordDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
-        containerColor = BugListColors.Surface,
+        containerColor = colors.Surface,
         shape = RoundedCornerShape(12.dp),
         title = {
             Text(
@@ -82,7 +83,7 @@ fun BackupPasswordDialog(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 letterSpacing = 1.sp
             )
         },
@@ -96,7 +97,7 @@ fun BackupPasswordDialog(
                         Text(
                             stringResource(R.string.backup_password_hint),
                             fontFamily = RobotoCondensedFontFamily,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     },
                     singleLine = true,
@@ -111,16 +112,16 @@ fun BackupPasswordDialog(
                                 contentDescription = stringResource(
                                     if (showPassword) R.string.a11y_hide_password else R.string.a11y_show_password
                                 ),
-                                tint = BugListColors.Muted
+                                tint = colors.Muted
                             )
                         }
                     },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = BugListColors.Gold,
-                        unfocusedBorderColor = BugListColors.Divider,
-                        focusedTextColor = BugListColors.Platinum,
-                        unfocusedTextColor = BugListColors.Platinum,
-                        cursorColor = BugListColors.Gold
+                        focusedBorderColor = colors.Gold,
+                        unfocusedBorderColor = colors.Divider,
+                        focusedTextColor = colors.Platinum,
+                        unfocusedTextColor = colors.Platinum,
+                        cursorColor = colors.Gold
                     ),
                     isError = tooShort,
                     modifier = Modifier.fillMaxWidth()
@@ -135,7 +136,7 @@ fun BackupPasswordDialog(
                             Text(
                                 stringResource(R.string.backup_password_confirm_hint),
                                 fontFamily = RobotoCondensedFontFamily,
-                                color = BugListColors.Muted
+                                color = colors.Muted
                             )
                         },
                         singleLine = true,
@@ -150,16 +151,16 @@ fun BackupPasswordDialog(
                                     contentDescription = stringResource(
                                         if (showConfirm) R.string.a11y_hide_password else R.string.a11y_show_password
                                     ),
-                                    tint = BugListColors.Muted
+                                    tint = colors.Muted
                                 )
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = BugListColors.Gold,
-                            unfocusedBorderColor = BugListColors.Divider,
-                            focusedTextColor = BugListColors.Platinum,
-                            unfocusedTextColor = BugListColors.Platinum,
-                            cursorColor = BugListColors.Gold
+                            focusedBorderColor = colors.Gold,
+                            unfocusedBorderColor = colors.Divider,
+                            focusedTextColor = colors.Platinum,
+                            unfocusedTextColor = colors.Platinum,
+                            cursorColor = colors.Gold
                         ),
                         isError = mismatch,
                         modifier = Modifier.fillMaxWidth()
@@ -172,25 +173,25 @@ fun BackupPasswordDialog(
                         stringResource(R.string.backup_password_too_short),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 12.sp,
-                        color = BugListColors.DebtRed
+                        color = colors.DebtRed
                     )
                     mismatch -> Text(
                         stringResource(R.string.backup_password_mismatch),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 12.sp,
-                        color = BugListColors.DebtRed
+                        color = colors.DebtRed
                     )
                     errorMessage != null -> Text(
                         errorMessage,
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 12.sp,
-                        color = BugListColors.DebtRed
+                        color = colors.DebtRed
                     )
                     isWeak && password.length >= 4 -> Text(
                         stringResource(R.string.backup_password_weak_warning),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 12.sp,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 }
 
@@ -203,7 +204,7 @@ fun BackupPasswordDialog(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.padding(0.dp),
-                            color = BugListColors.Gold,
+                            color = colors.Gold,
                             strokeWidth = 2.dp
                         )
                         Text(
@@ -211,7 +212,7 @@ fun BackupPasswordDialog(
                             else stringResource(R.string.backup_importing),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 13.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     }
                 }
@@ -221,14 +222,14 @@ fun BackupPasswordDialog(
             Surface(
                 onClick = { if (canConfirm) onConfirm(password) },
                 shape = RoundedCornerShape(16.dp),
-                color = if (canConfirm) BugListColors.Gold else BugListColors.GoldDim
+                color = if (canConfirm) colors.Gold else colors.GoldDim
             ) {
                 Text(
                     text = stringResource(R.string.action_confirm),
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = BugListColors.Background,
+                    color = colors.Background,
                     letterSpacing = 1.sp,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                 )
@@ -241,7 +242,7 @@ fun BackupPasswordDialog(
                 Text(
                     stringResource(R.string.action_cancel),
                     fontFamily = RobotoCondensedFontFamily,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
         }
@@ -259,9 +260,11 @@ fun BackupConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = BugListColors.Surface,
+        containerColor = colors.Surface,
         shape = RoundedCornerShape(12.dp),
         title = {
             Text(
@@ -269,7 +272,7 @@ fun BackupConfirmDialog(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = BugListColors.Gold,
+                color = colors.Gold,
                 letterSpacing = 1.sp
             )
         },
@@ -278,7 +281,7 @@ fun BackupConfirmDialog(
                 text = stringResource(R.string.backup_confirm_message, personCount, debtCount),
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 14.sp,
-                color = BugListColors.Platinum,
+                color = colors.Platinum,
                 lineHeight = 20.sp
             )
         },
@@ -286,15 +289,15 @@ fun BackupConfirmDialog(
             Surface(
                 onClick = onConfirm,
                 shape = RoundedCornerShape(16.dp),
-                color = BugListColors.DebtRed.copy(alpha = 0.15f),
-                modifier = Modifier.border(1.dp, BugListColors.DebtRed, RoundedCornerShape(16.dp))
+                color = colors.DebtRed.copy(alpha = 0.15f),
+                modifier = Modifier.border(1.dp, colors.DebtRed, RoundedCornerShape(16.dp))
             ) {
                 Text(
                     text = stringResource(R.string.backup_confirm_apply),
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed,
+                    color = colors.DebtRed,
                     letterSpacing = 1.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                 )
@@ -305,7 +308,7 @@ fun BackupConfirmDialog(
                 Text(
                     stringResource(R.string.action_cancel),
                     fontFamily = RobotoCondensedFontFamily,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
         }

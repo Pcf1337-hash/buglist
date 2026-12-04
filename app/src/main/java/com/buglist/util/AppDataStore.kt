@@ -26,3 +26,7 @@ internal val KEY_GROUP_INACTIVE = booleanPreferencesKey("group_inactive_persons"
 
 /** Background light may follow tilt. Default on. Reduced motion still forces it off. */
 internal val KEY_AMBIENT_MOTION = booleanPreferencesKey("ambient_motion")
+
+/** Appearance preferences use stable IDs and retain the existing design on upgrade. */
+internal val KEY_APP_DESIGN = androidx.datastore.preferences.core.stringPreferencesKey("app_design")
+internal val KEY_UI_MOTION = booleanPreferencesKey("ui_motion")

@@ -52,7 +52,6 @@ import com.buglist.domain.model.Person
 import com.buglist.presentation.components.GoldButton
 import com.buglist.presentation.components.PersonAvatar
 import com.buglist.presentation.components.avatarColorPalette
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import kotlinx.coroutines.launch
@@ -82,6 +81,8 @@ fun EditPersonSheet(
     onSaved: () -> Unit,
     viewModel: EditPersonViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -117,7 +118,7 @@ fun EditPersonSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         Column(
             modifier = Modifier
@@ -131,7 +132,7 @@ fun EditPersonSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
-                color = BugListColors.Gold
+                color = colors.Gold
             )
             Spacer(Modifier.height(20.dp))
 
@@ -164,7 +165,7 @@ fun EditPersonSheet(
                         Icon(
                             imageVector = Icons.Default.AddAPhoto,
                             contentDescription = "Foto wählen",
-                            tint = BugListColors.Gold,
+                            tint = colors.Gold,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(6.dp))
@@ -173,7 +174,7 @@ fun EditPersonSheet(
                             fontFamily = OswaldFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = BugListColors.Gold
+                            color = colors.Gold
                         )
                     }
                     if (currentImagePath != null) {
@@ -187,7 +188,7 @@ fun EditPersonSheet(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Foto entfernen",
-                                tint = BugListColors.DebtRed,
+                                tint = colors.DebtRed,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(Modifier.width(4.dp))
@@ -196,7 +197,7 @@ fun EditPersonSheet(
                                 fontFamily = OswaldFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = BugListColors.DebtRed
+                                color = colors.DebtRed
                             )
                         }
                     }
@@ -210,7 +211,7 @@ fun EditPersonSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 letterSpacing = 2.sp
             )
             Spacer(Modifier.height(8.dp))
@@ -220,7 +221,7 @@ fun EditPersonSheet(
             ) {
                 // "Auto" option — color 0 means name-based generation
                 ColorCircle(
-                    color = BugListColors.Muted,
+                    color = colors.Muted,
                     label = "A",
                     isSelected = selectedColor == 0,
                     onClick = { selectedColor = 0 }
@@ -244,11 +245,11 @@ fun EditPersonSheet(
 
             // ── Text fields ───────────────────────────────────────────────────
             val fieldColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BugListColors.Gold,
-                unfocusedBorderColor = BugListColors.Divider,
-                focusedTextColor = BugListColors.Platinum,
-                unfocusedTextColor = BugListColors.Platinum,
-                cursorColor = BugListColors.Gold
+                focusedBorderColor = colors.Gold,
+                unfocusedBorderColor = colors.Divider,
+                focusedTextColor = colors.Platinum,
+                unfocusedTextColor = colors.Platinum,
+                cursorColor = colors.Gold
             )
             val fieldShape = RoundedCornerShape(16.dp)
 
@@ -256,7 +257,7 @@ fun EditPersonSheet(
                 value = nameInput,
                 onValueChange = { nameInput = it },
                 label = {
-                    Text("Name *", fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                    Text("Name *", fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 singleLine = true,
                 shape = fieldShape,
@@ -269,7 +270,7 @@ fun EditPersonSheet(
                 value = phoneInput,
                 onValueChange = { phoneInput = it },
                 label = {
-                    Text("Telefon", fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                    Text("Telefon", fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 singleLine = true,
                 shape = fieldShape,
@@ -282,7 +283,7 @@ fun EditPersonSheet(
                 value = notesInput,
                 onValueChange = { notesInput = it },
                 label = {
-                    Text("Notizen", fontFamily = RobotoCondensedFontFamily, color = BugListColors.Muted)
+                    Text("Notizen", fontFamily = RobotoCondensedFontFamily, color = colors.Muted)
                 },
                 minLines = 2,
                 maxLines = 3,
@@ -298,7 +299,7 @@ fun EditPersonSheet(
                     text = (uiState as EditPersonUiState.Error).message,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed
+                    color = colors.DebtRed
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -338,6 +339,8 @@ private fun ColorCircle(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -345,7 +348,7 @@ private fun ColorCircle(
             .clip(CircleShape)
             .background(color)
             .then(
-                if (isSelected) Modifier.border(2.5.dp, BugListColors.Gold, CircleShape)
+                if (isSelected) Modifier.border(2.5.dp, colors.Gold, CircleShape)
                 else Modifier
             )
             .clickable(onClick = onClick)

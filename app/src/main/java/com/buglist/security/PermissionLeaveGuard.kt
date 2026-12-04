@@ -15,6 +15,7 @@ class PermissionLeaveGuard {
         return false
     }
 
-    // Home while a permission dialog is open still hides the activity and must lock it.
-    fun lockOnStop(changingConfiguration: Boolean): Boolean = deferredLeave && !changingConfiguration
+    // A real stop includes screen-off and system interruptions without a leave hint.
+    // Permission overlays only pause the visible activity; configuration changes retain it.
+    fun lockOnStop(changingConfiguration: Boolean): Boolean = !changingConfiguration
 }

@@ -49,7 +49,6 @@ import com.buglist.domain.model.Divider
 import com.buglist.domain.model.DividerLineStyle
 import com.buglist.presentation.components.GoldButton
 import com.buglist.presentation.dashboard.DividerRow
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -92,6 +91,8 @@ fun AddDividerSheet(
     onSaved: (Long) -> Unit,
     viewModel: AddDividerViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val isEditMode = existingDivider != null
@@ -116,7 +117,7 @@ fun AddDividerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BugListColors.Surface
+        containerColor = colors.Surface
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
 
@@ -129,7 +130,7 @@ fun AddDividerSheet(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
-                color = BugListColors.Gold
+                color = colors.Gold
             )
             Spacer(Modifier.height(20.dp))
 
@@ -140,7 +141,7 @@ fun AddDividerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(BugListColors.SurfaceHigh)
+                    .background(colors.SurfaceHigh)
                     .padding(vertical = 4.dp)
             ) {
                 DividerRow(
@@ -156,11 +157,11 @@ fun AddDividerSheet(
 
             // ── Label input ──────────────────────────────────────────────────
             val fieldColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor   = BugListColors.Gold,
-                unfocusedBorderColor = BugListColors.Divider,
-                focusedTextColor     = BugListColors.Platinum,
-                unfocusedTextColor   = BugListColors.Platinum,
-                cursorColor          = BugListColors.Gold
+                focusedBorderColor   = colors.Gold,
+                unfocusedBorderColor = colors.Divider,
+                focusedTextColor     = colors.Platinum,
+                unfocusedTextColor   = colors.Platinum,
+                cursorColor          = colors.Gold
             )
             OutlinedTextField(
                 value = label,
@@ -169,7 +170,7 @@ fun AddDividerSheet(
                     Text(
                         stringResource(R.string.add_divider_label_hint),
                         fontFamily = RobotoCondensedFontFamily,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 },
                 singleLine = true,
@@ -221,16 +222,16 @@ fun AddDividerSheet(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = BugListColors.Gold,
-                            selectedLabelColor     = BugListColors.Background,
-                            containerColor         = BugListColors.SurfaceHigh,
-                            labelColor             = BugListColors.Platinum
+                            selectedContainerColor = colors.Gold,
+                            selectedLabelColor     = colors.Background,
+                            containerColor         = colors.SurfaceHigh,
+                            labelColor             = colors.Platinum
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled             = true,
                             selected            = lineStyle == style,
-                            selectedBorderColor = BugListColors.Gold,
-                            borderColor         = BugListColors.Divider
+                            selectedBorderColor = colors.Gold,
+                            borderColor         = colors.Divider
                         )
                     )
                 }
@@ -244,7 +245,7 @@ fun AddDividerSheet(
                     text = (uiState as AddDividerUiState.Error).message,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 13.sp,
-                    color = BugListColors.DebtRed
+                    color = colors.DebtRed
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -277,12 +278,14 @@ fun AddDividerSheet(
 
 @Composable
 private fun SectionLabel(text: String) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Text(
         text = text,
         fontFamily = OswaldFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
-        color = BugListColors.Muted,
+        color = colors.Muted,
         letterSpacing = 2.sp
     )
 }
@@ -296,6 +299,8 @@ private fun ColorSwatch(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -303,8 +308,8 @@ private fun ColorSwatch(
             .clip(CircleShape)
             .background(color)
             .then(
-                if (selected) Modifier.border(2.dp, BugListColors.Platinum, CircleShape)
-                else Modifier.border(1.dp, BugListColors.Divider, CircleShape)
+                if (selected) Modifier.border(2.dp, colors.Platinum, CircleShape)
+                else Modifier.border(1.dp, colors.Divider, CircleShape)
             )
             .clickable(onClick = onClick)
     ) {

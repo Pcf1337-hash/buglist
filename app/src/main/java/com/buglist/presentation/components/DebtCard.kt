@@ -33,7 +33,6 @@ import com.buglist.domain.model.DebtEntryWithPayments
 import com.buglist.domain.model.debtSerial
 import com.buglist.domain.model.DebtStatus
 import com.buglist.domain.model.Payment
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import java.text.SimpleDateFormat
@@ -64,16 +63,18 @@ fun DebtCard(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val entry = debtWithPayments.entry
     if (entry.status == DebtStatus.PAID) {
         PaidDebtCard(debtWithPayments, modifier = modifier, expanded = expanded, onClick = onClick)
         return
     }
     val borderColor = when (entry.status) {
-        DebtStatus.OPEN -> BugListColors.BorderGold
-        DebtStatus.PARTIAL -> BugListColors.Orange.copy(alpha = 0.85f)
-        DebtStatus.PAID -> BugListColors.BorderSubtle
-        DebtStatus.CANCELLED -> BugListColors.BorderSubtle
+        DebtStatus.OPEN -> colors.BorderGold
+        DebtStatus.PARTIAL -> colors.Orange.copy(alpha = 0.85f)
+        DebtStatus.PAID -> colors.BorderSubtle
+        DebtStatus.CANCELLED -> colors.BorderSubtle
     }
 
     val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.GERMAN)
@@ -84,7 +85,7 @@ fun DebtCard(
 
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = BugListColors.SurfaceCard,
+        color = colors.SurfaceCard,
         modifier = modifier
             .fillMaxWidth()
             .border(width = 1.dp, color = borderColor, shape = RoundedCornerShape(20.dp))
@@ -118,7 +119,7 @@ fun DebtCard(
                     text = entry.description,
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 14.sp,
-                    color = BugListColors.TextPrimary,
+                    color = colors.TextPrimary,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -132,14 +133,14 @@ fun DebtCard(
                 ) {
                     entry.tags.forEach { tagName ->
                         Surface(
-                            color = BugListColors.SurfaceElevated,
+                            color = colors.SurfaceElevated,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = tagName,
                                 fontFamily = RobotoCondensedFontFamily,
                                 fontSize = 11.sp,
-                                color = BugListColors.Gold,
+                                color = colors.Gold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -158,14 +159,14 @@ fun DebtCard(
                     text = dateFormat.format(Date(entry.date)),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 12.sp,
-                    color = BugListColors.TextSecondary
+                    color = colors.TextSecondary
                 )
                 if (isOverdue) {
                     // Street-Design: Overdue badge als Stempel — rotated, bordered, uppercase tracking
                     Surface(
                         shape = RoundedCornerShape(2.dp),
                         color = Color.Transparent,
-                        border = BorderStroke(1.5.dp, BugListColors.DebtRed),
+                        border = BorderStroke(1.5.dp, colors.DebtRed),
                         modifier = Modifier.rotate(-3f)
                     ) {
                         Text(
@@ -173,7 +174,7 @@ fun DebtCard(
                             fontFamily = OswaldFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
-                            color = BugListColors.DebtRed,
+                            color = colors.DebtRed,
                             letterSpacing = 1.5.sp,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
@@ -183,7 +184,7 @@ fun DebtCard(
                         text = "Fällig: ${dateFormat.format(Date(entry.dueDate))}",
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 12.sp,
-                        color = BugListColors.TextSecondary
+                        color = colors.TextSecondary
                     )
                 }
             }
@@ -200,7 +201,7 @@ fun DebtCard(
                     ),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 12.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
                 Spacer(Modifier.height(6.dp))
                 PaymentProgressBar(
@@ -221,21 +222,21 @@ fun DebtCard(
                 text = serial,
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 9.sp,
-                color = BugListColors.TextMuted,
+                color = colors.TextMuted,
                 letterSpacing = 0.5.sp
             )
 
             // Expandable payment history
             if (expanded) {
                 Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = BugListColors.Divider)
+                HorizontalDivider(color = colors.Divider)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.debt_card_payment_history),
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = BugListColors.Gold,
+                    color = colors.Gold,
                     letterSpacing = 1.sp
                 )
                 Spacer(Modifier.height(4.dp))
@@ -244,7 +245,7 @@ fun DebtCard(
                         text = stringResource(R.string.debt_card_no_payments),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 13.sp,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 } else {
                     debtWithPayments.payments.forEach { payment ->
@@ -262,6 +263,8 @@ fun DebtCard(
 
 @Composable
 private fun PaymentHistoryRow(payment: Payment, currency: String, isOwedToMe: Boolean) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.GERMAN)
     // isOwedToMe=true  → green debt  → payment reduces what they owe me  → negative (red)
     // isOwedToMe=false → red debt   → payment reduces what I owe        → positive (green)
@@ -276,14 +279,14 @@ private fun PaymentHistoryRow(payment: Payment, currency: String, isOwedToMe: Bo
             text = dateFormat.format(Date(payment.date)),
             fontFamily = RobotoCondensedFontFamily,
             fontSize = 13.sp,
-            color = BugListColors.Muted
+            color = colors.Muted
         )
         if (!payment.note.isNullOrBlank()) {
             Text(
                 text = payment.note,
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 13.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
             )
         }

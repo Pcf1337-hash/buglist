@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 
@@ -32,6 +31,8 @@ fun StreetEmptyState(
     subtitle: String? = null,
     icon: ImageVector? = null
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.padding(horizontal = 32.dp, vertical = 28.dp)
@@ -40,10 +41,10 @@ fun StreetEmptyState(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = BugListColors.Gold,
+                tint = colors.Gold,
                 modifier = Modifier
                     .size(72.dp)
-                    .border(1.dp, BugListColors.BorderGold, CircleShape)
+                    .border(1.dp, colors.BorderGold, CircleShape)
                     .padding(18.dp)
             )
             Spacer(Modifier.height(18.dp))
@@ -53,7 +54,7 @@ fun StreetEmptyState(
             fontFamily = OswaldFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
-            color = BugListColors.Gold,
+            color = colors.Gold,
             textAlign = TextAlign.Center
         )
         if (!subtitle.isNullOrBlank()) {
@@ -62,7 +63,7 @@ fun StreetEmptyState(
                 text = subtitle,
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 15.sp,
-                color = BugListColors.TextSecondary,
+                color = colors.TextSecondary,
                 textAlign = TextAlign.Center
             )
         }

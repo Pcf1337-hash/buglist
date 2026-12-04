@@ -78,7 +78,6 @@ import com.buglist.presentation.components.StatusChip
 import com.buglist.presentation.components.StreetEmptyState
 import com.buglist.presentation.components.formatAmount
 import com.buglist.presentation.theme.BebasNeueFontFamily
-import com.buglist.presentation.theme.BugListColors
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
@@ -86,6 +85,7 @@ import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStart
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
 import com.patrykandpatrick.vico.compose.common.component.rememberLineComponent
 import com.patrykandpatrick.vico.compose.common.fill
 import com.patrykandpatrick.vico.core.cartesian.axis.HorizontalAxis
@@ -121,6 +121,8 @@ fun StatisticsScreen(
     onNavigateToPerson: ((personId: Long) -> Unit)? = null,
     viewModel: StatisticsViewModel = hiltViewModel()
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -133,7 +135,7 @@ fun StatisticsScreen(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
-                        color = BugListColors.Gold
+                        color = colors.Gold
                     )
                 },
                 navigationIcon = {
@@ -141,12 +143,12 @@ fun StatisticsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
-                            tint = BugListColors.Platinum
+                            tint = colors.Platinum
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BugListColors.Background
+                    containerColor = colors.Background
                 )
             )
         }
@@ -159,7 +161,7 @@ fun StatisticsScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    CircularProgressIndicator(color = BugListColors.Gold)
+                    CircularProgressIndicator(color = colors.Gold)
                 }
             }
             is StatisticsUiState.Ready -> {
@@ -181,6 +183,8 @@ private fun StatisticsContent(
     onNavigateToPerson: ((personId: Long) -> Unit)?,
     onTimeRangeSelected: (TimeRange) -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     LazyColumn(
         contentPadding = PaddingValues(bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -233,7 +237,7 @@ private fun StatisticsContent(
             TopPersonsSection(
                 title = stringResource(R.string.statistics_top_debtors_title),
                 items = data.topDebtors,
-                amountColor = BugListColors.DebtGreen,
+                amountColor = colors.DebtGreen,
                 emptyText = stringResource(R.string.statistics_no_debtors),
                 onPersonClick = onNavigateToPerson
             )
@@ -243,7 +247,7 @@ private fun StatisticsContent(
             TopPersonsSection(
                 title = stringResource(R.string.statistics_top_creditors_title),
                 items = data.topCreditors,
-                amountColor = BugListColors.DebtRed,
+                amountColor = colors.DebtRed,
                 emptyText = stringResource(R.string.statistics_no_creditors),
                 onPersonClick = onNavigateToPerson
             )
@@ -281,11 +285,13 @@ private fun HeroBalanceSection(
     totalBalance: Double,
     prevMonthBalance: Double
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val delta = totalBalance - prevMonthBalance
     val deltaColor = when {
-        delta > 0 -> BugListColors.DebtGreen
-        delta < 0 -> BugListColors.DebtRed
-        else -> BugListColors.Muted
+        delta > 0 -> colors.DebtGreen
+        delta < 0 -> colors.DebtRed
+        else -> colors.Muted
     }
 
     Column(
@@ -306,7 +312,7 @@ private fun HeroBalanceSection(
                 SpanStyle(
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 14.sp,
-                    color = BugListColors.Muted,
+                    color = colors.Muted,
                     baselineShift = BaselineShift.Superscript
                 )
             ) {
@@ -316,7 +322,7 @@ private fun HeroBalanceSection(
                 SpanStyle(
                     fontFamily = BebasNeueFontFamily,
                     fontSize = 88.sp,
-                    color = if (isNegative) BugListColors.DebtRed else BugListColors.Gold,
+                    color = if (isNegative) colors.DebtRed else colors.Gold,
                 )
             ) {
                 append(String.format(Locale.GERMAN, "%,d", euros))
@@ -325,7 +331,7 @@ private fun HeroBalanceSection(
                 SpanStyle(
                     fontFamily = BebasNeueFontFamily,
                     fontSize = 36.sp,
-                    color = if (isNegative) BugListColors.DebtRed else BugListColors.Gold,
+                    color = if (isNegative) colors.DebtRed else colors.Gold,
                 )
             ) {
                 append(String.format(Locale.GERMAN, ",%02d", cents))
@@ -363,7 +369,7 @@ private fun HeroBalanceSection(
                     text = stringResource(R.string.statistics_hero_delta_vs_prev),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 12.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
         }
@@ -378,6 +384,8 @@ private fun TimeRangeSegmentedControl(
     selectedRange: TimeRange,
     onRangeSelected: (TimeRange) -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val ranges = TimeRange.entries
     SingleChoiceSegmentedButtonRow(
         modifier = Modifier
@@ -390,12 +398,12 @@ private fun TimeRangeSegmentedControl(
                 onClick = { onRangeSelected(range) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = ranges.size),
                 colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = BugListColors.Gold.copy(alpha = 0.15f),
-                    activeContentColor = BugListColors.Gold,
-                    activeBorderColor = BugListColors.Gold,
-                    inactiveContainerColor = BugListColors.Surface,
-                    inactiveContentColor = BugListColors.Muted,
-                    inactiveBorderColor = BugListColors.Divider
+                    activeContainerColor = colors.Gold.copy(alpha = 0.15f),
+                    activeContentColor = colors.Gold,
+                    activeBorderColor = colors.Gold,
+                    inactiveContainerColor = colors.Surface,
+                    inactiveContentColor = colors.Muted,
+                    inactiveBorderColor = colors.Divider
                 )
             ) {
                 Text(
@@ -413,6 +421,7 @@ private fun TimeRangeSegmentedControl(
 
 @Composable
 private fun InsightCardsRow(insights: List<Insight>) {
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(text = stringResource(R.string.statistics_insights_title))
         Spacer(Modifier.height(8.dp))
@@ -429,10 +438,12 @@ private fun InsightCardsRow(insights: List<Insight>) {
 
 @Composable
 private fun InsightCard(insight: Insight) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val (borderColor, bgAlpha) = when (insight) {
-        is Insight.Warning -> BugListColors.DebtRed to 0.08f
-        is Insight.Info -> BugListColors.Gold to 0.08f
-        is Insight.Celebration -> BugListColors.DebtGreen to 0.08f
+        is Insight.Warning -> colors.DebtRed to 0.08f
+        is Insight.Info -> colors.Gold to 0.08f
+        is Insight.Celebration -> colors.DebtGreen to 0.08f
     }
     val message = when (insight) {
         is Insight.Warning -> insight.message
@@ -454,7 +465,7 @@ private fun InsightCard(insight: Insight) {
             fontFamily = RobotoCondensedFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
-            color = BugListColors.Platinum,
+            color = colors.Platinum,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             lineHeight = 18.sp
         )
@@ -472,6 +483,8 @@ private fun BentoGridSection(
     openIOwe: Double,
     totalOpenCount: Int
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(text = stringResource(R.string.statistics_overview_title))
         Spacer(Modifier.height(8.dp))
@@ -504,18 +517,18 @@ private fun BentoGridSection(
             OverviewCard(
                 label = stringResource(R.string.statistics_owed_to_me),
                 amount = openOwedToMe,
-                amountColor = BugListColors.DebtGreen,
+                amountColor = colors.DebtGreen,
                 modifier = Modifier.weight(1f)
             )
             OverviewCard(
                 label = stringResource(R.string.statistics_i_owe),
                 amount = openIOwe,
-                amountColor = BugListColors.DebtRed,
+                amountColor = colors.DebtRed,
                 modifier = Modifier.weight(1f)
             )
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = BugListColors.Surface,
+                color = colors.Surface,
                 modifier = Modifier.weight(1f)
             ) {
                 Column(
@@ -527,7 +540,7 @@ private fun BentoGridSection(
                         fontFamily = OswaldFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 9.sp,
-                        color = BugListColors.Muted,
+                        color = colors.Muted,
                         letterSpacing = 0.5.sp,
                         textAlign = TextAlign.Center
                     )
@@ -536,7 +549,7 @@ private fun BentoGridSection(
                         text = totalOpenCount.toString(),
                         fontFamily = BebasNeueFontFamily,
                         fontSize = 28.sp,
-                        color = BugListColors.Gold
+                        color = colors.Gold
                     )
                 }
             }
@@ -546,9 +559,11 @@ private fun BentoGridSection(
 
 @Composable
 private fun AtRiskCard(atRiskAmount: Double) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val hasRisk = atRiskAmount > 0.01
-    val containerColor = if (hasRisk) BugListColors.DebtRed.copy(alpha = 0.12f) else BugListColors.Surface
-    val borderColor = if (hasRisk) BugListColors.DebtRed else BugListColors.Divider
+    val containerColor = if (hasRisk) colors.DebtRed.copy(alpha = 0.12f) else colors.Surface
+    val borderColor = if (hasRisk) colors.DebtRed else colors.Divider
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -567,21 +582,21 @@ private fun AtRiskCard(atRiskAmount: Double) {
                     fontFamily = OswaldFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = if (hasRisk) BugListColors.DebtRed else BugListColors.Muted,
+                    color = if (hasRisk) colors.DebtRed else colors.Muted,
                     letterSpacing = 1.sp
                 )
                 Text(
                     text = stringResource(R.string.statistics_bento_at_risk_subtitle),
                     fontFamily = RobotoCondensedFontFamily,
                     fontSize = 11.sp,
-                    color = BugListColors.Muted
+                    color = colors.Muted
                 )
             }
             Text(
                 text = formatAmount(atRiskAmount, "EUR"),
                 fontFamily = BebasNeueFontFamily,
                 fontSize = 26.sp,
-                color = if (hasRisk) BugListColors.DebtRed else BugListColors.Muted
+                color = if (hasRisk) colors.DebtRed else colors.Muted
             )
         }
     }
@@ -589,10 +604,12 @@ private fun AtRiskCard(atRiskAmount: Double) {
 
 @Composable
 private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val pct = (rate * 100).roundToInt().coerceIn(0, 100)
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = BugListColors.Surface,
+        color = colors.Surface,
         modifier = modifier
     ) {
         Column(
@@ -604,7 +621,7 @@ private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 9.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 letterSpacing = 0.5.sp,
                 textAlign = TextAlign.Center
             )
@@ -617,7 +634,7 @@ private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
                     val arcSize = Size(size.width - strokeW, size.height - strokeW)
                     // Background arc
                     drawArc(
-                        color = BugListColors.SurfaceHigh,
+                        color = colors.SurfaceHigh,
                         startAngle = -90f,
                         sweepAngle = 360f,
                         useCenter = false,
@@ -629,7 +646,7 @@ private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
                     if (pct > 0) {
                         drawArc(
                             brush = Brush.sweepGradient(
-                                listOf(BugListColors.DebtGreen, BugListColors.Gold)
+                                listOf(colors.DebtGreen, colors.Gold)
                             ),
                             startAngle = -90f,
                             sweepAngle = 360f * pct / 100f,
@@ -644,7 +661,7 @@ private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
                     text = "$pct%",
                     fontFamily = BebasNeueFontFamily,
                     fontSize = 14.sp,
-                    color = BugListColors.Platinum
+                    color = colors.Platinum
                 )
             }
         }
@@ -653,10 +670,12 @@ private fun RepaymentRateTile(rate: Double, modifier: Modifier = Modifier) {
 
 @Composable
 private fun AvgDurationTile(avgDays: Double, modifier: Modifier = Modifier) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val days = avgDays.roundToInt()
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = BugListColors.Surface,
+        color = colors.Surface,
         modifier = modifier
     ) {
         Column(
@@ -668,7 +687,7 @@ private fun AvgDurationTile(avgDays: Double, modifier: Modifier = Modifier) {
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 9.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 letterSpacing = 0.5.sp,
                 textAlign = TextAlign.Center
             )
@@ -677,13 +696,13 @@ private fun AvgDurationTile(avgDays: Double, modifier: Modifier = Modifier) {
                 text = days.toString(),
                 fontFamily = BebasNeueFontFamily,
                 fontSize = 40.sp,
-                color = BugListColors.Gold
+                color = colors.Gold
             )
             Text(
                 text = stringResource(R.string.statistics_bento_avg_duration_unit),
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 11.sp,
-                color = BugListColors.Muted
+                color = colors.Muted
             )
         }
     }
@@ -697,9 +716,11 @@ private fun OverviewCard(
     modifier: Modifier = Modifier,
     showSign: Boolean = false
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = BugListColors.Surface,
+        color = colors.Surface,
         modifier = modifier
     ) {
         Column(
@@ -711,7 +732,7 @@ private fun OverviewCard(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 9.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 letterSpacing = 0.5.sp,
                 textAlign = TextAlign.Center
             )
@@ -732,9 +753,11 @@ private fun OverviewCard(
 
 @Composable
 private fun MonthlyBarChart(monthlyStats: List<MonthlyStats>) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = BugListColors.Surface,
+        color = colors.Surface,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -762,27 +785,27 @@ private fun MonthlyBarChart(monthlyStats: List<MonthlyStats>) {
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(BugListColors.DebtGreen, RoundedCornerShape(2.dp))
+                            .background(colors.DebtGreen, RoundedCornerShape(2.dp))
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.statistics_owed_to_me),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 10.sp,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                     Spacer(Modifier.width(12.dp))
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(BugListColors.DebtRed, RoundedCornerShape(2.dp))
+                            .background(colors.DebtRed, RoundedCornerShape(2.dp))
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.statistics_i_owe),
                         fontFamily = RobotoCondensedFontFamily,
                         fontSize = 10.sp,
-                        color = BugListColors.Muted
+                        color = colors.Muted
                     )
                 }
 
@@ -802,7 +825,7 @@ private fun MonthlyBarChart(monthlyStats: List<MonthlyStats>) {
                         rememberColumnCartesianLayer(
                             columnProvider = ColumnCartesianLayer.ColumnProvider.series(
                                 rememberLineComponent(
-                                    fill = fill(BugListColors.DebtGreen),
+                                    fill = fill(colors.DebtGreen),
                                     thickness = 16.dp,
                                     shape = CorneredShape.rounded(
                                         topLeftPercent = 40,
@@ -810,7 +833,7 @@ private fun MonthlyBarChart(monthlyStats: List<MonthlyStats>) {
                                     )
                                 ),
                                 rememberLineComponent(
-                                    fill = fill(BugListColors.DebtRed),
+                                    fill = fill(colors.DebtRed),
                                     thickness = 16.dp,
                                     shape = CorneredShape.rounded(
                                         topLeftPercent = 40,
@@ -819,8 +842,8 @@ private fun MonthlyBarChart(monthlyStats: List<MonthlyStats>) {
                                 )
                             )
                         ),
-                        startAxis = VerticalAxis.rememberStart(),
-                        bottomAxis = HorizontalAxis.rememberBottom()
+                        startAxis = VerticalAxis.rememberStart(label = rememberTextComponent(color = colors.TextSecondary)),
+                        bottomAxis = HorizontalAxis.rememberBottom(label = rememberTextComponent(color = colors.TextSecondary))
                     ),
                     modelProducer = modelProducer,
                     modifier = Modifier
@@ -842,6 +865,8 @@ private fun TopPersonsSection(
     emptyText: String,
     onPersonClick: ((personId: Long) -> Unit)?
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(text = title)
         Spacer(Modifier.height(8.dp))
@@ -851,7 +876,7 @@ private fun TopPersonsSection(
         } else {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = BugListColors.Surface
+                color = colors.Surface
             ) {
                 Column {
                     items.forEachIndexed { index, item ->
@@ -866,7 +891,7 @@ private fun TopPersonsSection(
                         if (index < items.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 12.dp),
-                                color = BugListColors.Divider
+                                color = colors.Divider
                             )
                         }
                     }
@@ -883,6 +908,8 @@ private fun TopPersonRow(
     rank: Int,
     onClick: (() -> Unit)?
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -893,7 +920,7 @@ private fun TopPersonRow(
             text = "#$rank",
             fontFamily = BebasNeueFontFamily,
             fontSize = 16.sp,
-            color = BugListColors.GoldDim,
+            color = colors.GoldDim,
             modifier = Modifier.width(28.dp)
         )
         // Reliability ring around avatar
@@ -915,7 +942,7 @@ private fun TopPersonRow(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = BugListColors.Platinum
+                color = colors.Platinum
             )
             Text(
                 text = "${item.reliabilityScore}% ${stringResource(R.string.statistics_reliability_score_label)}",
@@ -943,6 +970,8 @@ private fun ReliabilityRing(
     size: androidx.compose.ui.unit.Dp,
     content: @Composable () -> Unit
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(size)
@@ -953,7 +982,7 @@ private fun ReliabilityRing(
             val arcSize = Size(this.size.width - strokeW, this.size.height - strokeW)
             // Background track
             drawArc(
-                color = BugListColors.SurfaceHigh,
+                color = colors.SurfaceHigh,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -964,7 +993,7 @@ private fun ReliabilityRing(
             // Score arc
             if (score > 0) {
                 drawArc(
-                    color = reliabilityColorValue(score),
+                    color = reliabilityColorValue(score, colors),
                     startAngle = -90f,
                     sweepAngle = 360f * score / 100f,
                     useCenter = false,
@@ -978,19 +1007,21 @@ private fun ReliabilityRing(
     }
 }
 
-private fun reliabilityColorValue(score: Int): Color = when {
-    score <= 40 -> BugListColors.DebtRed
-    score <= 70 -> BugListColors.Orange
-    else -> BugListColors.DebtGreen
+private fun reliabilityColorValue(score: Int, colors: com.buglist.presentation.theme.BugListPalette): Color = when {
+    score <= 40 -> colors.DebtRed
+    score <= 70 -> colors.Orange
+    else -> colors.DebtGreen
 }
 
 @Composable
-private fun reliabilityColor(score: Int): Color = reliabilityColorValue(score)
+private fun reliabilityColor(score: Int): Color = reliabilityColorValue(score, com.buglist.presentation.theme.LocalBugListPalette.current)
 
 // ── 7. Activity Heatmap ─────────────────────────────────────────────────────────
 
 @Composable
 private fun ActivityHeatmapSection(activityData: Map<Long, DayActivityCount>) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1004,7 +1035,7 @@ private fun ActivityHeatmapSection(activityData: Map<Long, DayActivityCount>) {
                 text = stringResource(R.string.statistics_heatmap_subtitle),
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 11.sp,
-                color = BugListColors.Muted
+                color = colors.Muted
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -1014,6 +1045,8 @@ private fun ActivityHeatmapSection(activityData: Map<Long, DayActivityCount>) {
 
 @Composable
 private fun ActivityHeatmapGrid(activityData: Map<Long, DayActivityCount>) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val cellSize = 10.dp
     val gapSize = 2.dp
     val weeks = 13
@@ -1029,7 +1062,7 @@ private fun ActivityHeatmapGrid(activityData: Map<Long, DayActivityCount>) {
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = BugListColors.Surface,
+        color = colors.Surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -1046,13 +1079,13 @@ private fun ActivityHeatmapGrid(activityData: Map<Long, DayActivityCount>) {
 
                             val cellColor = when {
                                 activity == null || activity.total == 0 ->
-                                    BugListColors.SurfaceHigh
+                                    colors.SurfaceHigh
                                 activity.paymentCount > activity.newDebtCount ->
                                     // Payment day: gold
-                                    BugListColors.Gold.copy(alpha = 0.15f + 0.70f * intensity)
+                                    colors.Gold.copy(alpha = 0.15f + 0.70f * intensity)
                                 else ->
                                     // New debt day: slightly reddish
-                                    BugListColors.DebtRed.copy(alpha = 0.12f + 0.60f * intensity)
+                                    colors.DebtRed.copy(alpha = 0.12f + 0.60f * intensity)
                             }
 
                             Box(
@@ -1072,13 +1105,13 @@ private fun ActivityHeatmapGrid(activityData: Map<Long, DayActivityCount>) {
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(8.dp).clip(RoundedCornerShape(1.dp)).background(BugListColors.Gold.copy(alpha = 0.7f)))
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(1.dp)).background(colors.Gold.copy(alpha = 0.7f)))
                 Spacer(Modifier.width(4.dp))
-                Text("Zahlung", fontFamily = RobotoCondensedFontFamily, fontSize = 9.sp, color = BugListColors.Muted)
+                Text("Zahlung", fontFamily = RobotoCondensedFontFamily, fontSize = 9.sp, color = colors.Muted)
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(8.dp).clip(RoundedCornerShape(1.dp)).background(BugListColors.DebtRed.copy(alpha = 0.6f)))
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(1.dp)).background(colors.DebtRed.copy(alpha = 0.6f)))
                 Spacer(Modifier.width(4.dp))
-                Text("Neue Schuld", fontFamily = RobotoCondensedFontFamily, fontSize = 9.sp, color = BugListColors.Muted)
+                Text("Neue Schuld", fontFamily = RobotoCondensedFontFamily, fontSize = 9.sp, color = colors.Muted)
             }
         }
     }
@@ -1088,6 +1121,8 @@ private fun ActivityHeatmapGrid(activityData: Map<Long, DayActivityCount>) {
 
 @Composable
 private fun StatusDistributionSection(statusCounts: Map<DebtStatus, Int>) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val total = statusCounts.values.sum().coerceAtLeast(1)
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -1096,35 +1131,35 @@ private fun StatusDistributionSection(statusCounts: Map<DebtStatus, Int>) {
 
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = BugListColors.Surface
+            color = colors.Surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 StatusBarRow(
                     label = stringResource(R.string.status_open),
                     count = statusCounts[DebtStatus.OPEN] ?: 0,
                     total = total,
-                    barColor = BugListColors.Gold
+                    barColor = colors.Gold
                 )
                 Spacer(Modifier.height(10.dp))
                 StatusBarRow(
                     label = stringResource(R.string.status_partial),
                     count = statusCounts[DebtStatus.PARTIAL] ?: 0,
                     total = total,
-                    barColor = BugListColors.Orange
+                    barColor = colors.Orange
                 )
                 Spacer(Modifier.height(10.dp))
                 StatusBarRow(
                     label = stringResource(R.string.status_paid),
                     count = statusCounts[DebtStatus.PAID] ?: 0,
                     total = total,
-                    barColor = BugListColors.DebtGreen
+                    barColor = colors.DebtGreen
                 )
                 Spacer(Modifier.height(10.dp))
                 StatusBarRow(
                     label = stringResource(R.string.status_cancelled),
                     count = statusCounts[DebtStatus.CANCELLED] ?: 0,
                     total = total,
-                    barColor = BugListColors.Muted
+                    barColor = colors.Muted
                 )
             }
         }
@@ -1138,6 +1173,8 @@ private fun StatusBarRow(
     total: Int,
     barColor: Color
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val fraction = (count.toFloat() / total).coerceIn(0f, 1f)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1148,7 +1185,7 @@ private fun StatusBarRow(
             fontFamily = RobotoCondensedFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
-            color = BugListColors.Platinum,
+            color = colors.Platinum,
             modifier = Modifier.width(72.dp)
         )
         Spacer(Modifier.width(8.dp))
@@ -1157,7 +1194,7 @@ private fun StatusBarRow(
                 .weight(1f)
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(BugListColors.SurfaceHigh)
+                .background(colors.SurfaceHigh)
         ) {
             Box(
                 modifier = Modifier
@@ -1183,13 +1220,15 @@ private fun StatusBarRow(
 
 @Composable
 private fun PaidHistorySection(paidTotals: com.buglist.domain.repository.StatisticsPaidTotals) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(text = stringResource(R.string.statistics_paid_history_title))
         Spacer(Modifier.height(8.dp))
 
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = BugListColors.Surface
+            color = colors.Surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -1201,13 +1240,13 @@ private fun PaidHistorySection(paidTotals: com.buglist.domain.repository.Statist
                             text = stringResource(R.string.statistics_paid_received),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 13.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                         Text(
                             text = stringResource(R.string.statistics_owed_to_me),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 11.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     }
                     AmountText(
@@ -1216,7 +1255,7 @@ private fun PaidHistorySection(paidTotals: com.buglist.domain.repository.Statist
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = BugListColors.Divider)
+                HorizontalDivider(color = colors.Divider)
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1227,13 +1266,13 @@ private fun PaidHistorySection(paidTotals: com.buglist.domain.repository.Statist
                             text = stringResource(R.string.statistics_paid_out),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 13.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                         Text(
                             text = stringResource(R.string.statistics_i_owe),
                             fontFamily = RobotoCondensedFontFamily,
                             fontSize = 11.sp,
-                            color = BugListColors.Muted
+                            color = colors.Muted
                         )
                     }
                     AmountText(
@@ -1253,6 +1292,8 @@ private fun ActivitySection(
     entries: List<RecentActivityEntry>,
     onPersonClick: ((personId: Long) -> Unit)?
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(text = stringResource(R.string.statistics_activity_title))
         Spacer(Modifier.height(8.dp))
@@ -1262,13 +1303,13 @@ private fun ActivitySection(
                 text = stringResource(R.string.statistics_no_activity),
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 14.sp,
-                color = BugListColors.Muted,
+                color = colors.Muted,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
         } else {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = BugListColors.Surface
+                color = colors.Surface
             ) {
                 Column {
                     entries.forEachIndexed { index, activity ->
@@ -1281,7 +1322,7 @@ private fun ActivitySection(
                         if (index < entries.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 12.dp),
-                                color = BugListColors.Divider
+                                color = colors.Divider
                             )
                         }
                     }
@@ -1296,12 +1337,14 @@ private fun ActivityRow(
     activity: RecentActivityEntry,
     onClick: (() -> Unit)?
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     val dateStr = remember(activity.debtWithPayments.entry.date) {
         SimpleDateFormat("dd.MM.yy", Locale.GERMAN)
             .format(Date(activity.debtWithPayments.entry.date))
     }
     val entry = activity.debtWithPayments.entry
-    val amountColor = if (entry.isOwedToMe) BugListColors.DebtGreen else BugListColors.DebtRed
+    val amountColor = if (entry.isOwedToMe) colors.DebtGreen else colors.DebtRed
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1321,13 +1364,13 @@ private fun ActivityRow(
                 fontFamily = OswaldFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
-                color = BugListColors.Platinum
+                color = colors.Platinum
             )
             Text(
                 text = entry.description?.let { "$it · $dateStr" } ?: dateStr,
                 fontFamily = RobotoCondensedFontFamily,
                 fontSize = 11.sp,
-                color = BugListColors.Muted
+                color = colors.Muted
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -1353,12 +1396,14 @@ private fun SectionHeader(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = com.buglist.presentation.theme.LocalBugListPalette.current
+
     Text(
         text = text,
         fontFamily = OswaldFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
-        color = BugListColors.Gold,
+        color = colors.Gold,
         letterSpacing = 1.sp,
         modifier = modifier
     )

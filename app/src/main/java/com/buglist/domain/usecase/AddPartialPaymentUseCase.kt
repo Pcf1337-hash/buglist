@@ -5,6 +5,8 @@ import com.buglist.domain.model.Payment
 import com.buglist.domain.model.Result
 import com.buglist.domain.repository.DebtRepository
 import com.buglist.domain.repository.PaymentRepository
+import com.buglist.domain.repository.LedgerTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
@@ -24,16 +26,27 @@ import javax.inject.Inject
  */
 class AddPartialPaymentUseCase @Inject constructor(
     private val paymentRepository: PaymentRepository,
-    private val debtRepository: DebtRepository
+    private val debtRepository: DebtRepository,
+    private val transaction: LedgerTransaction
 ) {
     suspend operator fun invoke(payment: Payment): Result<Long> {
         if (payment.debtEntryId <= 0) {
             return Result.Error("Invalid debt entry reference")
         }
-        if (payment.amount <= 0.0) {
+        if (!payment.amount.isFinite() || payment.amount <= 0.0) {
             return Result.Error("Payment amount must be greater than 0")
         }
 
+        return try {
+            transaction.run { recordPayment(payment) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.Error("Failed to record payment: ${e.message}", e)
+        }
+    }
+
+    private suspend fun recordPayment(payment: Payment): Result<Long> {
         // Load the current state of the debt entry to validate remaining amount.
         val debtWithPayments = debtRepository.getDebtEntryWithPayments(payment.debtEntryId)
             .firstOrNull()
@@ -58,14 +71,10 @@ class AddPartialPaymentUseCase @Inject constructor(
         val newRemaining = maxOf(0.0, debtWithPayments.remaining - payment.amount)
         val newStatus = if (newRemaining < 0.001) DebtStatus.PAID else DebtStatus.PARTIAL
 
-        return try {
-            val id = paymentRepository.insertPaymentAndUpdateStatus(
-                payment = payment,
-                newStatus = newStatus.name
-            )
-            Result.Success(id)
-        } catch (e: Exception) {
-            Result.Error("Failed to record payment: ${e.message}", e)
-        }
+        val id = paymentRepository.insertPaymentAndUpdateStatus(
+            payment = payment,
+            newStatus = newStatus.name
+        )
+        return Result.Success(id)
     }
 }

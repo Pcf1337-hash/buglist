@@ -39,7 +39,7 @@ class AddPartialPaymentUseCaseTest {
     fun setup() {
         paymentRepository = mockk()
         debtRepository = mockk()
-        useCase = AddPartialPaymentUseCase(paymentRepository, debtRepository)
+        useCase = AddPartialPaymentUseCase(paymentRepository, debtRepository, TestLedgerTransaction)
     }
 
     @Test

@@ -5,6 +5,9 @@ import android.net.Uri
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.buglist.presentation.theme.AppDesign
+import com.buglist.util.KEY_APP_DESIGN
+import com.buglist.util.KEY_UI_MOTION
 import com.buglist.util.KEY_AMBIENT_MOTION
 import com.buglist.util.KEY_GROUP_INACTIVE
 import com.buglist.util.appDataStore
@@ -51,6 +54,8 @@ private val KEY_SHOW_DESCRIPTION = booleanPreferencesKey("show_description")
 
 data class SettingsUiData(
     val currency: String = "EUR",
+    val appDesign: AppDesign = AppDesign.CLASSIC,
+    val uiMotion: Boolean = true,
     val exportCsv: String? = null,
     val isExporting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
@@ -168,18 +173,29 @@ class SettingsViewModel @Inject constructor(
     init {
         // Load persisted settings on startup
         viewModelScope.launch {
-            val prefs = context.appDataStore.data.first()
-            val currency = prefs[KEY_CURRENCY] ?: "EUR"
-            val showDesc = prefs[KEY_SHOW_DESCRIPTION] ?: false
-            val groupInactive = prefs[KEY_GROUP_INACTIVE] ?: true
-            val ambientMotion = prefs[KEY_AMBIENT_MOTION] ?: true
-            _uiData.value = _uiData.value.copy(
-                currency = currency,
-                showDescription = showDesc,
-                groupInactive = groupInactive,
-                ambientMotion = ambientMotion
-            )
+            context.appDataStore.data.collect { prefs ->
+                val currency = prefs[KEY_CURRENCY] ?: "EUR"
+                val showDesc = prefs[KEY_SHOW_DESCRIPTION] ?: false
+                val groupInactive = prefs[KEY_GROUP_INACTIVE] ?: true
+                val ambientMotion = prefs[KEY_AMBIENT_MOTION] ?: true
+                _uiData.value = _uiData.value.copy(
+                    appDesign = AppDesign.fromId(prefs[KEY_APP_DESIGN]),
+                    uiMotion = prefs[KEY_UI_MOTION] ?: true,
+                    currency = currency,
+                    showDescription = showDesc,
+                    groupInactive = groupInactive,
+                    ambientMotion = ambientMotion
+                )
+            }
         }
+    }
+
+    fun setAppDesign(design: AppDesign) {
+        viewModelScope.launch { context.appDataStore.edit { it[KEY_APP_DESIGN] = design.id } }
+    }
+
+    fun setUiMotion(enabled: Boolean) {
+        viewModelScope.launch { context.appDataStore.edit { it[KEY_UI_MOTION] = enabled } }
     }
 
     fun setCurrency(currency: String) {
@@ -302,7 +318,9 @@ class SettingsViewModel @Inject constructor(
                 autoLockTimeoutSeconds = 60, // legacy field, kept for backup format compatibility
                 showDescription = _uiData.value.showDescription,
                 groupInactive = _uiData.value.groupInactive,
-                ambientMotion = _uiData.value.ambientMotion
+                ambientMotion = _uiData.value.ambientMotion,
+                appDesign = _uiData.value.appDesign.id,
+                uiMotion = _uiData.value.uiMotion
             )
             val result = exportEncryptedBackupUseCase(password, settings)
             _uiData.value = when (result) {
@@ -316,12 +334,9 @@ class SettingsViewModel @Inject constructor(
 
     /** Called by the Screen after the Share Intent has been fired. Clears the export file reference. */
     fun clearBackupExportFile() {
-        val file = _uiData.value.backupExportFile
+        // A chooser returns before its target opens the content URI. Keep the encrypted
+        // file available; stale exports are cleaned up on a later export.
         _uiData.value = _uiData.value.copy(backupExportFile = null)
-        // Clean up cache file asynchronously
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            file?.delete()
-        }
     }
 
     /**
@@ -378,6 +393,8 @@ class SettingsViewModel @Inject constructor(
                         prefs[KEY_SHOW_DESCRIPTION] = s.showDescription
                         prefs[KEY_GROUP_INACTIVE] = s.groupInactive
                         prefs[KEY_AMBIENT_MOTION] = s.ambientMotion
+                        prefs[KEY_APP_DESIGN] = AppDesign.fromId(s.appDesign).id
+                        prefs[KEY_UI_MOTION] = s.uiMotion
                     }
                     _uiData.value = _uiData.value.copy(
                         isImportingBackup = false,

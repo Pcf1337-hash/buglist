@@ -26,3 +26,9 @@ screenshot_*.png
 
 # Claude agent memory (not source code)
 .claude/
+
+# Machine-local signing credentials
+signing.properties
+
+# Kotlin compiler session cache
+.kotlin/

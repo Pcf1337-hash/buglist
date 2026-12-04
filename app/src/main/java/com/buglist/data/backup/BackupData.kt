@@ -102,7 +102,9 @@ data class SettingsBackup(
     /** Absent in backups from before v2.6.0. Default keeps the v2.5.1 fold. */
     val groupInactive: Boolean = true,
     /** Absent in older backups. Default keeps the light available. */
-    val ambientMotion: Boolean = true
+    val ambientMotion: Boolean = true,
+    val appDesign: String = "classic",
+    val uiMotion: Boolean = true
 )
 
 /** Summary shown to the user before confirming an import. */
