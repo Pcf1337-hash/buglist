@@ -48,8 +48,9 @@ import kotlin.math.roundToInt
 @Composable
 internal fun GoldCharm(width: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val strength = com.buglist.presentation.theme.LocalGyroStrength.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val motion = com.buglist.presentation.theme.LocalMotionEnabled.current
+    val motion = com.buglist.presentation.theme.LocalMotionEnabled.current && com.buglist.presentation.theme.LocalGyroEnabled.current
     var angle by remember { mutableFloatStateOf(0f) }
     var lift by remember { mutableFloatStateOf(0f) }
     var twist by remember { mutableFloatStateOf(0f) }
@@ -90,7 +91,7 @@ internal fun GoldCharm(width: Dp, modifier: Modifier = Modifier) {
                 .size(width = artworkWidth, height = hangOffset + artworkHeight)
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(0.5f, 0f)
-                    rotationZ = angle * 1.35f
+                    rotationZ = (angle * 1.35f * strength).coerceIn(-18f, 18f)
                 }
         ) {
             Image(
@@ -109,13 +110,19 @@ internal fun GoldCharm(width: Dp, modifier: Modifier = Modifier) {
                     .graphicsLayer { translationY = -projectedLift().dp.toPx() }
             ) {
                 // The atlas stores 35 evenly spaced views of the same model, from left to right.
-                val frame = (17f + 17f * twist / 43f).roundToInt()
-                drawImage(
+                val view = (17f + 17f * twist * strength / 43f).coerceIn(0f, 34f)
+                val lower = kotlin.math.floor(view).toInt()
+                val upper = (lower + 1).coerceAtMost(34)
+                val blend = view - lower
+                fun drawFrame(frame: Int, alpha: Float) = drawImage(
                     image = atlas,
                     srcOffset = IntOffset(frame % 5 * frameSize.width, frame / 5 * frameSize.height),
                     srcSize = frameSize,
-                    dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                    dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                    alpha = alpha
                 )
+                drawFrame(lower, 1f)
+                if (upper != lower) drawFrame(upper, blend)
             }
         }
         Canvas(Modifier.size(width = 23.dp, height = 7.dp)) {
@@ -187,10 +194,10 @@ private suspend fun animateCharm(context: Context, draw: (angle: Float, lift: Fl
         override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
     }
 
-    val rotation = CharmSpring(stiffness = 90f, damping = 12f)
-    val bounce = CharmSpring()
+    val rotation = CharmSpring(stiffness = 72f, damping = 17f)
+    val bounce = CharmSpring(stiffness = 110f, damping = 21f)
     // The pendant turns around its own eyelet more slowly than the chain swings.
-    val twist = CharmSpring(stiffness = 78f, damping = 11f)
+    val twist = CharmSpring(stiffness = 65f, damping = 16f)
     try {
         val rotationActive = orientation?.let { manager.registerListener(listener, it, 20_000) } == true
         val accelerationActive = acceleration?.let { manager.registerListener(listener, it, 20_000) } == true

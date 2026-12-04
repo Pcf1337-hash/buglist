@@ -16,6 +16,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buglist.util.appDataStore
 import com.buglist.util.KEY_APP_DESIGN
 import com.buglist.util.KEY_UI_MOTION
+import com.buglist.util.KEY_DASHBOARD_EFFECT
+import com.buglist.util.KEY_GYRO_ENABLED
+import com.buglist.util.KEY_GYRO_STRENGTH
+import com.buglist.util.KEY_AMBIENT_MOTION
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -92,7 +96,10 @@ fun BugListAppSurface(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(
         LocalBugListPalette provides palette,
         LocalAppDesign provides design,
-        LocalMotionEnabled provides motion
+        LocalMotionEnabled provides motion,
+        LocalDashboardEffect provides if (preferences?.get(KEY_AMBIENT_MOTION) == false) DashboardEffect.NONE else DashboardEffect.fromId(preferences?.get(KEY_DASHBOARD_EFFECT)),
+        LocalGyroEnabled provides (preferences?.get(KEY_GYRO_ENABLED) ?: true),
+        LocalGyroStrength provides (preferences?.get(KEY_GYRO_STRENGTH)?.takeIf { it.isFinite() }?.coerceIn(.35f, 1.65f) ?: 1f)
     ) {
         MaterialTheme(
             colorScheme = colorScheme(palette),

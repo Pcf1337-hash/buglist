@@ -69,6 +69,7 @@ class AppearanceTest {
                 MaterialTheme(typography = BugListTypography) {
                     Surface(color = design.palette().Background) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            com.buglist.presentation.dashboard.GyroEffectStage(effect = DashboardEffect.AUTO.resolve(design), testPose = com.buglist.presentation.dashboard.GyroPose(.55f, -.3f, .2f))
                             OrbitBalanceHeader(1245.50, 1595.50, 350.0)
                             AppearanceSection(design) { design = it }
                         }

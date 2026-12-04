@@ -61,7 +61,8 @@ class DesignFlowTest {
                             DashboardScreen(onPersonClick = { nav.navigate("person/$it") }, onAddItem = {},
                                 onStatistics = { nav.navigate("statistics") }, onSettings = { nav.navigate("settings") })
                         }
-                        composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
+                        composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }, onAppearance = { nav.navigate("appearance") }) }
+                        composable("appearance") { com.buglist.presentation.settings.AppearanceScreen(onBack = { nav.popBackStack() }) }
                         composable("statistics") { StatisticsScreen(onBack = { nav.popBackStack() }, onNavigateToPerson = { nav.navigate("person/$it") }) }
                         composable("person/{personId}", arguments = listOf(navArgument("personId") { type = NavType.LongType })) {
                             PersonDetailScreen(onBack = { nav.popBackStack() })
@@ -74,9 +75,17 @@ class DesignFlowTest {
         screenshot("dashboard-classic")
         compose.onNodeWithContentDescription("Einstellungen").performClick()
         screenshot("settings-classic")
-        compose.onNodeWithText("Orbit").performClick()
+        compose.onNodeWithText("Darstellung").performClick()
+        compose.onNodeWithText("Orbit").performScrollTo().performClick()
         compose.waitForIdle()
         screenshot("settings-orbit")
+        compose.onNodeWithText("Effekte").performClick()
+        compose.onNode(hasText("Plasma-Portal") and hasClickAction()).performScrollTo().performClick()
+        screenshot("appearance-effects")
+        compose.onNodeWithText("Bewegung").performScrollTo().performClick()
+        compose.onNodeWithText("Intensität").assertExists()
+        screenshot("appearance-motion")
+        compose.onNodeWithContentDescription("Zurück").performClick()
         compose.onNodeWithContentDescription("Zurück").performClick()
         compose.onNodeWithText("Netto-Bilanz").assertExists()
         screenshot("dashboard-orbit")
@@ -96,11 +105,12 @@ class DesignFlowTest {
         screenshot("statistics-orbit")
         compose.onNodeWithContentDescription("Zurück").performClick()
         compose.onNodeWithContentDescription("Einstellungen").performClick()
+        compose.onNodeWithText("Darstellung").performClick()
         compose.onNodeWithText("Neon Pulse").performScrollTo().performClick()
         runBlocking { context.appDataStore.edit { it[KEY_UI_MOTION] = true } }
         compose.onNodeWithContentDescription("Zurück").performClick()
-        compose.onNodeWithText("NEON PULSE").assertExists()
-        compose.onNodeWithContentDescription("Neon-Energieportal").performClick()
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.onNodeWithContentDescription("Plasma-Portal, interaktive Vorschau").performClick()
         screenshot("dashboard-neon")
     }
 

@@ -42,27 +42,8 @@ internal fun OrbitBalanceHeader(totalBalance: Double, totalOwedToMe: Double, tot
             .border(1.dp, colors.BorderSubtle, shape)
     ) {
         Box(Modifier.clip(shape)) {
-            if (design != AppDesign.NEON) Canvas(Modifier.align(Alignment.TopEnd).size(160.dp, 120.dp)) {
-                val origin = Offset(size.width * .84f, size.height * .1f)
-                for (radius in listOf(42.dp.toPx(), 70.dp.toPx(), 98.dp.toPx())) {
-                    drawCircle(colors.Gold.copy(alpha = .14f), radius, origin, style = Stroke(1.dp.toPx()))
-                }
-                val angle = (0.8f + reveal.value * .7f)
-                val point = origin + Offset(cos(angle) * 70.dp.toPx(), sin(angle) * 70.dp.toPx())
-                drawCircle(colors.Gold, 4.dp.toPx(), point)
-                drawCircle(colors.Gold.copy(alpha = .12f), 9.dp.toPx(), point)
-            }
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (design == AppDesign.NEON) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("NEON PULSE", style = MaterialTheme.typography.titleLarge, color = colors.Gold)
-                            Text("Dein Überblick", style = MaterialTheme.typography.bodyMedium, color = colors.TextSecondary)
-                        }
-                        NeonPortal()
-                    }
-                } else Text("DEIN ÜBERBLICK", style = MaterialTheme.typography.labelLarge, color = colors.TextMuted)
+                Text("DEIN ÜBERBLICK", style = MaterialTheme.typography.labelLarge, color = colors.TextMuted)
                 Column(Modifier.graphicsLayer {
                     alpha = .5f + reveal.value * .5f
                     translationY = (1f - reveal.value) * 12.dp.toPx()

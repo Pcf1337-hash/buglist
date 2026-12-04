@@ -22,6 +22,9 @@ class BackupCompatibilityTest {
         assertTrue(restored.settings.ambientMotion)
         assertEquals("classic", restored.settings.appDesign)
         assertTrue(restored.settings.uiMotion)
+        assertEquals("auto", restored.settings.dashboardEffect)
+        assertTrue(restored.settings.gyroEnabled)
+        assertEquals(1f, restored.settings.gyroStrength)
         assertNull(restored.debtEntries.single().syncSerial)
         assertEquals(125.50, restored.debtEntries.single().amount, 0.001)
     }
@@ -29,7 +32,7 @@ class BackupCompatibilityTest {
     @Test
     fun newPreferencesAndHostReceiptSurviveBackupSerialization() {
         val payload = BackupPayload(
-            settings = SettingsBackup(groupInactive = false, ambientMotion = false, appDesign = "orbit", uiMotion = false),
+            settings = SettingsBackup(groupInactive = false, ambientMotion = false, appDesign = "orbit", uiMotion = false, dashboardEffect = "compass", gyroEnabled = false, gyroStrength = .65f),
             debtEntries = listOf(DebtEntryBackup(
                 id = 9, personId = 1, amount = 125.50, isOwedToMe = false, date = 1,
                 createdAt = 1, syncSerial = "BL-20261110-0001"
@@ -42,6 +45,9 @@ class BackupCompatibilityTest {
         assertFalse(restored.settings.ambientMotion)
         assertEquals("orbit", restored.settings.appDesign)
         assertFalse(restored.settings.uiMotion)
+        assertEquals("compass", restored.settings.dashboardEffect)
+        assertFalse(restored.settings.gyroEnabled)
+        assertEquals(.65f, restored.settings.gyroStrength)
         assertEquals("BL-20261110-0001", restored.debtEntries.single().syncSerial)
         assertFalse(restored.debtEntries.single().isOwedToMe)
     }

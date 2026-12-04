@@ -51,6 +51,7 @@ object Routes {
     const val PERSON_DETAIL = "person_detail/{personId}"
     const val STATISTICS = "statistics"
     const val SETTINGS = "settings"
+    const val APPEARANCE = "appearance"
 
     /** Builds the concrete PersonDetail route with the given [personId]. */
     fun personDetail(personId: Long) = "person_detail/$personId"
@@ -238,9 +239,14 @@ fun BugListNavHost(
             )
         }
 
+        bugListScreen(motionEnabled, Routes.APPEARANCE) {
+            com.buglist.presentation.settings.AppearanceScreen(onBack = { navController.popBackStack() })
+        }
+
         // ── Settings ─────────────────────────────────────────────────────────
         bugListScreen(motionEnabled, Routes.SETTINGS) {
             SettingsScreen(
+                onAppearance = { navController.navigate(Routes.APPEARANCE) },
                 onBack = { navController.popBackStack() },
                 onDeleteAll = {
                     // Pop everything off the back-stack up to (and including) the dashboard,

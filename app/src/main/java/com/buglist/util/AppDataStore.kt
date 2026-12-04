@@ -30,3 +30,7 @@ internal val KEY_AMBIENT_MOTION = booleanPreferencesKey("ambient_motion")
 /** Appearance preferences use stable IDs and retain the existing design on upgrade. */
 internal val KEY_APP_DESIGN = androidx.datastore.preferences.core.stringPreferencesKey("app_design")
 internal val KEY_UI_MOTION = booleanPreferencesKey("ui_motion")
+
+internal val KEY_DASHBOARD_EFFECT = androidx.datastore.preferences.core.stringPreferencesKey("dashboard_effect")
+internal val KEY_GYRO_ENABLED = booleanPreferencesKey("gyro_enabled")
+internal val KEY_GYRO_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("gyro_strength")

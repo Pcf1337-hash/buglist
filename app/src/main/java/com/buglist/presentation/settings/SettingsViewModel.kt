@@ -6,6 +6,10 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.buglist.presentation.theme.AppDesign
+import com.buglist.util.KEY_DASHBOARD_EFFECT
+import com.buglist.util.KEY_GYRO_ENABLED
+import com.buglist.util.KEY_GYRO_STRENGTH
+import com.buglist.presentation.theme.DashboardEffect
 import com.buglist.util.KEY_APP_DESIGN
 import com.buglist.util.KEY_UI_MOTION
 import com.buglist.util.KEY_AMBIENT_MOTION
@@ -56,6 +60,9 @@ data class SettingsUiData(
     val currency: String = "EUR",
     val appDesign: AppDesign = AppDesign.CLASSIC,
     val uiMotion: Boolean = true,
+    val dashboardEffect: DashboardEffect = DashboardEffect.AUTO,
+    val gyroEnabled: Boolean = true,
+    val gyroStrength: Float = 1f,
     val exportCsv: String? = null,
     val isExporting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
@@ -181,6 +188,9 @@ class SettingsViewModel @Inject constructor(
                 _uiData.value = _uiData.value.copy(
                     appDesign = AppDesign.fromId(prefs[KEY_APP_DESIGN]),
                     uiMotion = prefs[KEY_UI_MOTION] ?: true,
+                    dashboardEffect = if (prefs[KEY_AMBIENT_MOTION] == false) DashboardEffect.NONE else DashboardEffect.fromId(prefs[KEY_DASHBOARD_EFFECT]),
+                    gyroEnabled = prefs[KEY_GYRO_ENABLED] ?: true,
+                    gyroStrength = prefs[KEY_GYRO_STRENGTH]?.takeIf { it.isFinite() }?.coerceIn(.35f, 1.65f) ?: 1f,
                     currency = currency,
                     showDescription = showDesc,
                     groupInactive = groupInactive,
@@ -192,6 +202,22 @@ class SettingsViewModel @Inject constructor(
 
     fun setAppDesign(design: AppDesign) {
         viewModelScope.launch { context.appDataStore.edit { it[KEY_APP_DESIGN] = design.id } }
+    }
+
+    fun setDashboardEffect(effect: DashboardEffect) {
+        viewModelScope.launch { context.appDataStore.edit {
+            it[KEY_DASHBOARD_EFFECT] = effect.id
+            it[KEY_AMBIENT_MOTION] = effect != DashboardEffect.NONE
+        } }
+    }
+
+    fun setGyroEnabled(enabled: Boolean) {
+        viewModelScope.launch { context.appDataStore.edit { it[KEY_GYRO_ENABLED] = enabled } }
+    }
+
+    fun setGyroStrength(value: Float) {
+        if (!value.isFinite()) return
+        viewModelScope.launch { context.appDataStore.edit { it[KEY_GYRO_STRENGTH] = value.coerceIn(.35f, 1.65f) } }
     }
 
     fun setUiMotion(enabled: Boolean) {
@@ -320,7 +346,10 @@ class SettingsViewModel @Inject constructor(
                 groupInactive = _uiData.value.groupInactive,
                 ambientMotion = _uiData.value.ambientMotion,
                 appDesign = _uiData.value.appDesign.id,
-                uiMotion = _uiData.value.uiMotion
+                uiMotion = _uiData.value.uiMotion,
+                dashboardEffect = _uiData.value.dashboardEffect.id,
+                gyroEnabled = _uiData.value.gyroEnabled,
+                gyroStrength = _uiData.value.gyroStrength
             )
             val result = exportEncryptedBackupUseCase(password, settings)
             _uiData.value = when (result) {
@@ -395,6 +424,9 @@ class SettingsViewModel @Inject constructor(
                         prefs[KEY_AMBIENT_MOTION] = s.ambientMotion
                         prefs[KEY_APP_DESIGN] = AppDesign.fromId(s.appDesign).id
                         prefs[KEY_UI_MOTION] = s.uiMotion
+                        prefs[KEY_DASHBOARD_EFFECT] = DashboardEffect.fromId(s.dashboardEffect).id
+                        prefs[KEY_GYRO_ENABLED] = s.gyroEnabled
+                        prefs[KEY_GYRO_STRENGTH] = s.gyroStrength.takeIf { it.isFinite() }?.coerceIn(.35f, 1.65f) ?: 1f
                     }
                     _uiData.value = _uiData.value.copy(
                         isImportingBackup = false,

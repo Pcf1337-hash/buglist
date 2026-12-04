@@ -104,7 +104,10 @@ data class SettingsBackup(
     /** Absent in older backups. Default keeps the light available. */
     val ambientMotion: Boolean = true,
     val appDesign: String = "classic",
-    val uiMotion: Boolean = true
+    val uiMotion: Boolean = true,
+    val dashboardEffect: String = "auto",
+    val gyroEnabled: Boolean = true,
+    val gyroStrength: Float = 1f
 )
 
 /** Summary shown to the user before confirming an import. */

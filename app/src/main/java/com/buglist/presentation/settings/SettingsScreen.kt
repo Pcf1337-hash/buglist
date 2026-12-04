@@ -91,6 +91,7 @@ import java.io.File
 fun SettingsScreen(
     onBack: () -> Unit,
     onDeleteAll: () -> Unit = {},
+    onAppearance: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val colors = com.buglist.presentation.theme.LocalBugListPalette.current
@@ -326,17 +327,7 @@ fun SettingsScreen(
                 .padding(paddingValues)
         ) {
             item(key = "appearance") {
-                AppearanceSection(selected = uiData.appDesign, onSelect = viewModel::setAppDesign)
-            }
-            item {
-                SettingsSection(title = "BEWEGUNG") {
-                    SettingsToggleRow(
-                        label = "Animationen",
-                        sublabel = "Weiche Übergänge und animierte Fortschritte. Beachtet die Systemeinstellung.",
-                        checked = uiData.uiMotion,
-                        onCheckedChange = viewModel::setUiMotion
-                    )
-                }
+                AppearanceSettingsEntry(onClick = onAppearance)
             }
             item {
                 SettingsSection(title = stringResource(R.string.settings_section_preferences)) {
@@ -351,13 +342,7 @@ fun SettingsScreen(
                         checked = uiData.groupInactive,
                         onCheckedChange = viewModel::setGroupInactive
                     )
-                    Spacer(Modifier.height(12.dp))
-                    SettingsToggleRow(
-                        label = stringResource(R.string.settings_ambient_motion),
-                        sublabel = stringResource(R.string.settings_ambient_motion_hint),
-                        checked = uiData.ambientMotion,
-                        onCheckedChange = viewModel::setAmbientMotion
-                    )
+
                 }
             }
             item {

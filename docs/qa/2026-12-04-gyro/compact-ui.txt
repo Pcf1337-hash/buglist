@@ -1,0 +1,7 @@
+
+com.buglist.presentation.components.AppearanceTest:..
+com.buglist.presentation.components.DesignFlowTest:.
+
+Time: 16.946
+
+OK (3 tests)

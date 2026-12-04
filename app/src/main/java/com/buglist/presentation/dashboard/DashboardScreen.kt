@@ -107,9 +107,6 @@ import com.buglist.presentation.components.UpdateDialog
 import com.buglist.presentation.theme.BebasNeueFontFamily
 import com.buglist.presentation.theme.OswaldFontFamily
 import com.buglist.presentation.theme.RobotoCondensedFontFamily
-import com.buglist.util.KEY_AMBIENT_MOTION
-import com.buglist.util.appDataStore
-import kotlinx.coroutines.flow.map
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -192,16 +189,6 @@ fun DashboardScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val searchFocus = remember { FocusRequester() }
     val dashboardListState = rememberLazyListState()
-    val atDashboardTop by remember(dashboardListState) {
-        derivedStateOf {
-            dashboardListState.firstVisibleItemIndex == 0 && dashboardListState.firstVisibleItemScrollOffset == 0
-        }
-    }
-    val charmEnabled by remember(context) {
-        context.appDataStore.data.map { it[KEY_AMBIENT_MOTION] ?: true }
-    }.collectAsStateWithLifecycle(initialValue = false)
-    val readyState = uiState as? DashboardUiState.Ready
-    val hasBalance = readyState != null && (readyState.persons.isNotEmpty() || readyState.items.isNotEmpty())
     LaunchedEffect(searchActive) {
         if (searchActive) {
             // The field must be in the tree before focus, or key events (and adb text) miss it.
@@ -213,7 +200,7 @@ fun DashboardScreen(
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth()) {
                 Column {
                     TopAppBar(
                         title = {
@@ -300,12 +287,7 @@ fun DashboardScreen(
                     }
                     HorizontalDivider(color = colors.BorderSubtle, thickness = 0.5.dp)
                 }
-                if (com.buglist.presentation.theme.LocalAppDesign.current in listOf(com.buglist.presentation.theme.AppDesign.CLASSIC, com.buglist.presentation.theme.AppDesign.GOLD) && hasBalance && charmEnabled && atDashboardTop && !searchActive && !editMode) {
-                    val charmWidth = (maxWidth * 0.36f).coerceAtMost(126.dp)
-                    if (charmWidth >= 92.dp) {
-                        ToolbarCharm(charmWidth, Modifier.matchParentSize())
-                    }
-                }
+
             }
         },
         floatingActionButton = {
@@ -445,6 +427,10 @@ fun DashboardScreen(
                         ) {
                             // Hide summary header when search is active
                             if (!searchActive) {
+                                item(key = "dashboard_effect") {
+                                    val effect = com.buglist.presentation.theme.LocalDashboardEffect.current.resolve(com.buglist.presentation.theme.LocalAppDesign.current)
+                                    GyroEffectStage(effect = effect)
+                                }
                                 item {
                                     DashboardSummaryHeader(
                                         totalBalance  = state.totalBalance,
@@ -592,21 +578,6 @@ fun DashboardScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ToolbarCharm(width: Dp, modifier: Modifier = Modifier) {
-
-    // Place the mount inside the toolbar and let the chain extend over the balance.
-    Layout(content = { GoldCharm(width) }, modifier = modifier) { measurables, constraints ->
-        val charm = measurables.single().measure(Constraints(maxWidth = constraints.maxWidth))
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            charm.placeRelative(
-                x = constraints.maxWidth - charm.width + 8.dp.roundToPx(),
-                y = constraints.maxHeight - 8.dp.roundToPx()
-            )
         }
     }
 }

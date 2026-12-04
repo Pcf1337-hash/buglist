@@ -19,8 +19,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Public version is newer than the 2.6.2 test builds for in-app updates.
-        versionCode = 79
-        versionName = "2.7.0"
+        versionCode = 80
+        versionName = "2.8.0"
         buildConfigField("String", "NTFY_TOPIC_URL", "\"https://ntfy.sh/BugListLogs\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
